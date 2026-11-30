@@ -1,0 +1,9 @@
+# Optional extras: real-data pipeline (DuckDB/Parquet), figures, the local API, and the no-Node web build.
+-r requirements.txt
+duckdb==2.0.1
+pyarrow==26.0.1
+matplotlib==3.11.2
+fastapi
+uvicorn==0.54.0
+httpx==0.29.0
+mini-racer==0.14.1

@@ -1,0 +1,16 @@
+# environments and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+
+# data: raw downloads and processed tables are rebuilt by scripts (anchored so code packages named data stay)
+/data/
+/logs/
+/scratch/
+
+# web build intermediates
+/web/.vendor-cache/
+/web/node_modules/
