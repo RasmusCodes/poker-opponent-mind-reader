@@ -1,0 +1,41 @@
+{
+ "schema": "mindreader-results/1",
+ "experiment_id": "EXP-HYBRID",
+ "title": "Exploratory: hidden states on top of each player's own statistics",
+ "research_question": "RQ2",
+ "data_kind": "historical-oos",
+ "created": "2026-12-01T06:18:31+00:00",
+ "package_version": "1.0.0",
+ "model_version": "mindreader-models/1.0",
+ "git_commit": "d8cd865",
+ "seeds": [
+  20261129
+ ],
+ "config": {
+  "pre_registered": false,
+  "hmm": "RQ2-REAL hmm_model.json (K=6, sticky 50)",
+  "static": "kappa 8"
+ },
+ "data_provenance": {
+  "dataset": "phh-dataset/handhq",
+  "upstream": "https://github.com/uoftcprg/phh-dataset",
+  "upstream_commit": "e47fbd5816372360bade4de5d712346fe1bb70f6",
+  "licence": "MIT (phh-dataset)",
+  "filter": "6-max tables only",
+  "hands_kept": 1790777,
+  "built": "2026-11-27T15:01:18"
+ },
+ "metrics": {
+  "best_rho": 0.5,
+  "hybrid_minus_static": -0.0031521959824944946,
+  "ci_lo": -0.0037888726919739157,
+  "ci_hi": -0.002546088204122823,
+  "p_value": 0.0005
+ },
+ "tables": {
+  "rho_grid": "rho_grid.csv"
+ },
+ "headline": "Exploratory: letting the 6 hidden states tilt each player's own statistics (rho = 0.5 chosen on validation) changes test log-loss by -0.0032 nats per decision (95% CI -0.0038 to -0.0025).",
+ "verdict": "exploratory",
+ "notes": ""
+}

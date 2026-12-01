@@ -1,0 +1,202 @@
+[
+ {
+  "name": "EXP-HYBRID",
+  "metrics": {
+   "best_rho": 0.5,
+   "hybrid_minus_static": -0.0031521959824944946,
+   "ci_lo": -0.0037888726919739157,
+   "ci_hi": -0.002546088204122823,
+   "p_value": 0.0005
+  },
+  "logged": "2026-12-01T06:18:31+00:00",
+  "result_kind": "out_of_sample_test",
+  "hypothesis": "RQ2",
+  "dataset": "phh-dataset/handhq",
+  "costs": "not applicable (poker opponent modelling, no trading)",
+  "oos": true,
+  "verdict": "exploratory"
+ },
+ {
+  "name": "EXP-TILT",
+  "metrics": {
+   "loss_minus_neutral": -0.011609037385631887,
+   "ci_lo": -0.01581959246214422,
+   "ci_hi": -0.007743438242383302,
+   "win_minus_neutral": -0.04637896659104701
+  },
+  "logged": "2026-12-01T06:18:53+00:00",
+  "result_kind": "historical_analysis",
+  "hypothesis": "RQ3",
+  "dataset": "phh-dataset/handhq",
+  "costs": "not applicable (poker opponent modelling, no trading)",
+  "verdict": "exploratory"
+ },
+ {
+  "name": "PLU-SHOWDOWN",
+  "metrics": {
+   "players": 14,
+   "aggressive_actions": 7626,
+   "share_of_bets_shown": 0.2797010228166798,
+   "true_bluff_share_all": 0.2532126934172568,
+   "showdown_bluff_share_all": 0.21612751992498827,
+   "mean_bias_per_player": -0.04986324282648495,
+   "showdown_interval_coverage": 0.9285714285714286,
+   "pluribus_true_bluff_share": 0.2511380880121396,
+   "humans_true_bluff_share": 0.2536461636017755,
+   "eb_prior_strength": 993.5477455126139
+  },
+  "logged": "2026-12-01T01:09:07+00:00",
+  "result_kind": "historical_analysis",
+  "hypothesis": "RQ1/RQ4",
+  "dataset": "phh-dataset/pluribus",
+  "costs": "not applicable (poker opponent modelling, no trading)"
+ },
+ {
+  "name": "RQ1-REAL",
+  "metrics": {
+   "cells": 24,
+   "share_within_0_10": 0.9166666666666666,
+   "H1_supported": true,
+   "n_star_vpip": 9.51506700494989,
+   "n_star_pfr": 20.874793354609647,
+   "n_star_three_bet": 46.622184820144106,
+   "n_star_fold_to_three_bet": 11.099708365734598,
+   "n_star_flop_cbet": 10.755085956456405,
+   "n_star_fold_to_flop_bet": 24.294484342815785,
+   "n_star_raise_flop_bet": 33.790827087634035,
+   "n_star_river_bet_checked_to": 11.71847570141309
+  },
+  "logged": "2026-11-30T14:46:05+00:00",
+  "result_kind": "out_of_sample_test",
+  "hypothesis": "RQ1",
+  "dataset": "phh-dataset/handhq",
+  "costs": "not applicable (poker opponent modelling, no trading)",
+  "oos": true,
+  "verdict": "supported"
+ },
+ {
+  "name": "RQ1-SYN",
+  "metrics": {
+   "median_hands_to_95pct": 39.0,
+   "corr_predicted_vs_simulated": 0.7508652063721988
+  },
+  "logged": "2026-11-30T14:41:35+00:00",
+  "result_kind": "simulation",
+  "hypothesis": "RQ1",
+  "dataset": "synthetic hand libraries (card-level heads-up table)",
+  "costs": "not applicable (poker opponent modelling, no trading)"
+ },
+ {
+  "name": "RQ2-REAL",
+  "metrics": {
+   "test_log_loss_population": 0.6857412055002329,
+   "test_log_loss_static": 0.618871498593424,
+   "test_log_loss_hmm": 0.6295565761675206,
+   "test_log_loss_mixture": 0.6324339022094978,
+   "test_log_loss_forgetting": 0.6330072638830473,
+   "test_log_loss_logistic": 0.620867163148698,
+   "H2_mean_diff": 0.010685077574096615,
+   "H2_p_holm": 0.0,
+   "test_decisions_warm": 634980,
+   "test_decisions_cold": 294648
+  },
+  "logged": "2026-11-30T15:31:32+00:00",
+  "result_kind": "out_of_sample_test",
+  "hypothesis": "RQ2",
+  "dataset": "phh-dataset/handhq",
+  "costs": "not applicable (poker opponent modelling, no trading)",
+  "oos": true,
+  "verdict": "opposite direction"
+ },
+ {
+  "name": "RQ2-SYN",
+  "metrics": {
+   "cells": 18,
+   "cells_hmm_significantly_better": 18,
+   "cells_hmm_significantly_worse": 0
+  },
+  "logged": "2026-11-30T14:45:06+00:00",
+  "result_kind": "simulation",
+  "hypothesis": "RQ2",
+  "dataset": "synthetic hand libraries (card-level heads-up table)",
+  "costs": "not applicable (poker opponent modelling, no trading)"
+ },
+ {
+  "name": "RQ3-REAL",
+  "metrics": {
+   "best_lambda": 0.998,
+   "H3_mean_diff": 0.014135765289623355,
+   "H3_p_holm": 0.0,
+   "hmm_expected_durations": 810.6033163365599
+  },
+  "logged": "2026-11-30T15:31:32+00:00",
+  "result_kind": "out_of_sample_test",
+  "hypothesis": "RQ3",
+  "dataset": "phh-dataset/handhq",
+  "costs": "not applicable (poker opponent modelling, no trading)",
+  "oos": true,
+  "verdict": "opposite direction"
+ },
+ {
+  "name": "RQ3-SYN",
+  "metrics": {
+   "rows": 7
+  },
+  "logged": "2026-12-01T06:02:57+00:00",
+  "result_kind": "simulation",
+  "hypothesis": "RQ3",
+  "dataset": "synthetic hand libraries (card-level heads-up table)",
+  "costs": "not applicable (poker opponent modelling, no trading)"
+ },
+ {
+  "name": "RQ4-REAL",
+  "metrics": {
+   "cold_static": 0.746564853209876,
+   "cold_frequency": 0.788432604711256,
+   "cold_leaf_frequency": 0.8367482584106667,
+   "cold_population": 0.7913981705549091,
+   "H4a_p_holm": 0.0,
+   "H4b_p_holm": 0.0
+  },
+  "logged": "2026-11-30T15:31:33+00:00",
+  "result_kind": "out_of_sample_test",
+  "hypothesis": "RQ4",
+  "dataset": "phh-dataset/handhq",
+  "costs": "not applicable (poker opponent modelling, no trading)",
+  "oos": true,
+  "verdict": "supported"
+ },
+ {
+  "name": "RQ4-SYN",
+  "metrics": {
+   "heldout_best_K": 6,
+   "true_K": 3,
+   "leaf_frequency_minus_static_k8_first_10_hands": 0.16668185487161935
+  },
+  "logged": "2026-12-01T06:07:22+00:00",
+  "result_kind": "simulation",
+  "hypothesis": "RQ4",
+  "dataset": "synthetic hand libraries (card-level heads-up table)",
+  "costs": "not applicable (poker opponent modelling, no trading)"
+ },
+ {
+  "name": "RQ5-SYN",
+  "metrics": {
+   "profiles": 11,
+   "seeds": 8,
+   "hands_per_match": 3000,
+   "static_beats_baseline_profiles": 5,
+   "hmm_beats_baseline_profiles": 5,
+   "hmm_beats_static_switching_profiles": 0,
+   "hmm_beats_static_stationary_profiles": 0,
+   "H5a_supported": false,
+   "H5b_supported": false
+  },
+  "logged": "2026-12-01T06:13:22+00:00",
+  "result_kind": "simulation",
+  "hypothesis": "RQ5",
+  "dataset": "synthetic hand libraries (card-level heads-up table)",
+  "costs": "not applicable (poker opponent modelling, no trading)",
+  "verdict": "H5a not supported; H5b not supported"
+ }
+]

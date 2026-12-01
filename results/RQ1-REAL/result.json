@@ -1,0 +1,58 @@
+{
+ "schema": "mindreader-results/1",
+ "experiment_id": "RQ1-REAL",
+ "title": "How many hands until a player's statistics are reliable? (HandHQ 25NL)",
+ "research_question": "RQ1",
+ "data_kind": "historical-oos",
+ "created": "2026-11-30T14:46:05+00:00",
+ "package_version": "1.0.0",
+ "model_version": "mindreader-models/1.0",
+ "git_commit": "d8cd865",
+ "seeds": [
+  20261129
+ ],
+ "config": {
+  "prior_fit": "type-II ML (Minka) on training players",
+  "measured_on": "test-period players, split-half",
+  "statistics": {
+   "vpip": "TRUE -> action IN (2, 5)",
+   "pfr": "TRUE -> action = 5",
+   "three_bet": "family = 2 AND path LIKE '%|vs_open|%' -> action = 5",
+   "fold_to_three_bet": "family = 2 AND path LIKE '%|vs_3bet|%' -> action = 0",
+   "flop_cbet": "family = 3 AND street = 1 AND path LIKE '%|initiative|%' -> action IN (3, 4)",
+   "fold_to_flop_bet": "family = 4 AND street = 1 AND path LIKE '%|bet\\_%' ESCAPE '\\' -> action = 0",
+   "raise_flop_bet": "family = 4 AND street = 1 AND path LIKE '%|bet\\_%' ESCAPE '\\' -> action = 5",
+   "river_bet_checked_to": "family = 3 AND street = 3 -> action IN (3, 4)"
+  }
+ },
+ "data_provenance": {
+  "dataset": "phh-dataset/handhq",
+  "upstream": "https://github.com/uoftcprg/phh-dataset",
+  "upstream_commit": "e47fbd5816372360bade4de5d712346fe1bb70f6",
+  "licence": "MIT (phh-dataset)",
+  "filter": "6-max tables only",
+  "hands_kept": 1790777,
+  "built": "2026-11-27T15:01:18"
+ },
+ "metrics": {
+  "cells": 24,
+  "share_within_0_10": 0.9166666666666666,
+  "H1_supported": true,
+  "n_star_vpip": 9.51506700494989,
+  "n_star_pfr": 20.874793354609647,
+  "n_star_three_bet": 46.622184820144106,
+  "n_star_fold_to_three_bet": 11.099708365734598,
+  "n_star_flop_cbet": 10.755085956456405,
+  "n_star_fold_to_flop_bet": 24.294484342815785,
+  "n_star_raise_flop_bet": 33.790827087634035,
+  "n_star_river_bet_checked_to": 11.71847570141309
+ },
+ "tables": {
+  "stabilisation": "stabilisation.csv",
+  "cells": "cells.csv",
+  "reliability_curves": "reliability_curves.csv"
+ },
+ "headline": "The empirical-Bayes stabilisation point n* = a + b predicted split-half reliability within 0.10 in 92% of 24 (statistic, n) cells (pre-registered bar: 80%).",
+ "verdict": "supported",
+ "notes": ""
+}

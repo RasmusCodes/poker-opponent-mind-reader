@@ -55,9 +55,10 @@ def cluster_bootstrap_diff(loss_a: np.ndarray, loss_b: np.ndarray, clusters: np.
     picks = rng.integers(0, G, size=(n_boot, G))
     boot = s[picks].sum(axis=1) / n[picks].sum(axis=1)
     mean = float(s.sum() / n.sum())
-    p = 2 * min((boot <= 0).mean(), (boot >= 0).mean())
+    # a bootstrap p-value cannot resolve below 1 / n_boot: report that floor instead of 0
+    p = max(2 * min((boot <= 0).mean(), (boot >= 0).mean()), 1.0 / n_boot)
     return {"mean_diff": mean, "ci95": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))],
-            "p_value": float(min(1.0, p)), "players": int(G), "decisions": int(len(diff))}
+            "p_value": float(min(1.0, p)), "p_floor": 1.0 / n_boot, "players": int(G), "decisions": int(len(diff))}
 
 
 def calibration_table(pred: np.ndarray, action: np.ndarray, bins: int = 10) -> list[dict]:

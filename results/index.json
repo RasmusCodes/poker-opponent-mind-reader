@@ -1,0 +1,122 @@
+[
+ {
+  "experiment_id": "EXP-HYBRID",
+  "title": "Exploratory: hidden states on top of each player's own statistics",
+  "research_question": "RQ2",
+  "data_kind": "historical-oos",
+  "created": "2026-12-01T06:18:31+00:00",
+  "headline": "Exploratory: letting the 6 hidden states tilt each player's own statistics (rho = 0.5 chosen on validation) changes test log-loss by -0.0032 nats per decision (95% CI -0.0038 to -0.0025).",
+  "verdict": "exploratory",
+  "git_commit": "d8cd865"
+ },
+ {
+  "experiment_id": "EXP-TILT",
+  "title": "Exploratory: do players play more aggressively after a big loss?",
+  "research_question": "RQ3",
+  "data_kind": "historical",
+  "created": "2026-12-01T06:18:53+00:00",
+  "headline": "Exploratory: in the hand after losing at least 20 big blinds, players bet or raise -0.012 more often than the static model predicts, relative to neutral hands (95% CI -0.016 to -0.008).",
+  "verdict": "exploratory",
+  "git_commit": "d8cd865"
+ },
+ {
+  "experiment_id": "PLU-SHOWDOWN",
+  "title": "What showdowns hide: bluff shares with full information (Pluribus hands)",
+  "research_question": "RQ1/RQ4",
+  "data_kind": "historical",
+  "created": "2026-12-01T01:09:07+00:00",
+  "headline": "Only 28% of postflop bets and raises reach showdown; the bluff share among shown bets is 21.6% against a true 25.3%, and a showdown-only 90% interval covers a player's true share 93% of the time.",
+  "verdict": null,
+  "git_commit": "d8cd865"
+ },
+ {
+  "experiment_id": "RQ1-REAL",
+  "title": "How many hands until a player's statistics are reliable? (HandHQ 25NL)",
+  "research_question": "RQ1",
+  "data_kind": "historical-oos",
+  "created": "2026-11-30T14:46:05+00:00",
+  "headline": "The empirical-Bayes stabilisation point n* = a + b predicted split-half reliability within 0.10 in 92% of 24 (statistic, n) cells (pre-registered bar: 80%).",
+  "verdict": "supported",
+  "git_commit": "d8cd865"
+ },
+ {
+  "experiment_id": "RQ1-SYN",
+  "title": "How many hands identify a behavioural state? (known-truth simulation)",
+  "research_question": "RQ1",
+  "data_kind": "synthetic",
+  "created": "2026-11-30T14:41:35+00:00",
+  "headline": "With the true per-state tables known, the posterior reaches 95% on the true state after a median of 39 hands; the KL rate to the nearest alternative state predicts the order.",
+  "verdict": null,
+  "git_commit": "d8cd865"
+ },
+ {
+  "experiment_id": "RQ2-REAL",
+  "title": "Does a hidden-state model predict real opponents better than static statistics?",
+  "research_question": "RQ2",
+  "data_kind": "historical-oos",
+  "created": "2026-11-30T15:31:32+00:00",
+  "headline": "Selected HMM (hmm_K6_s50) vs static (static_k8): +0.0107 nats per decision on the test period (95% CI +0.0081 to +0.0135, Holm p = 0).",
+  "verdict": "opposite direction",
+  "git_commit": "d8cd865"
+ },
+ {
+  "experiment_id": "RQ2-SYN",
+  "title": "When does a hidden-Markov model beat static statistics? (phase diagram)",
+  "research_question": "RQ2",
+  "data_kind": "synthetic",
+  "created": "2026-11-30T14:45:06+00:00",
+  "headline": "The HMM beat static statistics (95% CI below zero) in 18 of 18 cells; gains concentrate where regimes last tens to hundreds of hands and states differ.",
+  "verdict": null,
+  "git_commit": "d8cd865"
+ },
+ {
+  "experiment_id": "RQ3-REAL",
+  "title": "How fast should an opponent model adapt? (forgetting factor on real data)",
+  "research_question": "RQ3",
+  "data_kind": "historical-oos",
+  "created": "2026-11-30T15:31:32+00:00",
+  "headline": "Best forgetting on validation (forgetting_l0.998) vs no forgetting: +0.0141 nats per decision on test (Holm p = 0).",
+  "verdict": "opposite direction",
+  "git_commit": "d8cd865"
+ },
+ {
+  "experiment_id": "RQ3-SYN",
+  "title": "How quickly should the model adapt? (forgetting factor vs regime length)",
+  "research_question": "RQ3",
+  "data_kind": "synthetic",
+  "created": "2026-12-01T06:02:57+00:00",
+  "headline": "The best forgetting factor tracks the regime length (shorter regimes, shorter memory); the HMM, which knows switches are rare, matches or beats the best fixed memory at every length.",
+  "verdict": null,
+  "git_commit": "d8cd865"
+ },
+ {
+  "experiment_id": "RQ4-REAL",
+  "title": "Avoiding over-fitting on small samples: new players and model size",
+  "research_question": "RQ4",
+  "data_kind": "historical-oos",
+  "created": "2026-11-30T15:31:33+00:00",
+  "headline": "New players (no history): static hierarchical vs raw HUD frequencies -0.0419 and vs finest-situation frequencies -0.0902 nats per decision.",
+  "verdict": "supported",
+  "git_commit": "d8cd865"
+ },
+ {
+  "experiment_id": "RQ4-SYN",
+  "title": "Avoiding over-fitting: shrinkage, raw frequencies and model size",
+  "research_question": "RQ4",
+  "data_kind": "synthetic",
+  "created": "2026-12-01T06:07:22+00:00",
+  "headline": "Raw frequencies at the finest situation over-fit badly early on; hierarchical shrinkage and a type mixture are best with few hands. Held-out likelihood picks K = 6 for a 3-state truth while training likelihood keeps rising with K.",
+  "verdict": null,
+  "git_commit": "d8cd865"
+ },
+ {
+  "experiment_id": "RQ5-SYN",
+  "title": "Do exploitative adjustments earn more than a baseline against simulated opponents?",
+  "research_question": "RQ5",
+  "data_kind": "synthetic",
+  "created": "2026-12-01T06:13:22+00:00",
+  "headline": "Exploit-static beat the baseline against 5 of 11 opponent profiles and exploit-HMM against 5 (95% CI above zero); the HMM beat the static exploiter on 0 of 4 switching profiles and 0 of 7 others.",
+  "verdict": "H5a not supported; H5b not supported",
+  "git_commit": "d8cd865"
+ }
+]

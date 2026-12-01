@@ -1,0 +1,169 @@
+import React from "react";
+import { Row, fmt, load, pct, signed } from "../data";
+import { KindBadge, Legend, Loading, Panel, Plot, Select, Table, TableView, Verdict, useData } from "../components/ui";
+
+interface RealData {
+  stabilisation: Row[]; cells: Row[]; reliability_curves: Row[]; model_scores: Row[]; comparisons: Row[]; hmm_states: Row[];
+  calibration: Row[]; lambda_curve: Row[]; cold_scores: Row[]; hybrid: Row[]; tilt: Row[]; tilt_comparisons: Row[];
+  records: Record<string, Row | null>; timelines?: { model: string; profiles: Row[]; timelines: { player: string; hands: number; t: number[]; post: number[][] }[] };
+}
+interface PluData { players: Row[]; by_street: Row[]; record: Row | null }
+
+const STAT_LABEL: Record<string, string> = {
+  vpip: "VPIP (plays the hand)", pfr: "PFR (raises preflop)", three_bet: "3-bet vs an open", fold_to_three_bet: "folds to a 3-bet",
+  flop_cbet: "flop c-bet", fold_to_flop_bet: "folds to a flop bet", raise_flop_bet: "raises a flop bet", river_bet_checked_to: "bets the river when checked to",
+};
+const FAMILY_ORDER = ["population", "frequency", "leaf_frequency", "static", "forgetting", "mixture", "hmm", "logistic"];
+
+export function RealData() {
+  const { data, error } = useData<RealData>(() => load<RealData>("real.json"));
+  const plu = useData<PluData>(() => load<PluData>("pluribus.json"));
+  if (!data) return <Loading error={error} />;
+  return <RealInner d={data} plu={plu.data} />;
+}
+
+function RealInner({ d, plu }: { d: RealData; plu: PluData | null }) {
+  const [stat, setStat] = React.useState("vpip");
+  const [player, setPlayer] = React.useState(0);
+  const sel = (d.records["RQ2-REAL"]?.config?.selected ?? {}) as Record<string, string>;
+  const scores = d.model_scores.slice().sort((a, b) => FAMILY_ORDER.indexOf(a.family) - FAMILY_ORDER.indexOf(b.family));
+  const chosen = scores.filter((r) => ["population", "frequency", "leaf_frequency", "logistic"].includes(r.model) || Object.values(sel).includes(r.model));
+  const curves = d.reliability_curves.filter((r) => r.statistic === stat);
+  const st = d.stabilisation.find((r) => r.statistic === stat);
+  const tl = d.timelines;
+  const profs = tl?.profiles ?? [];
+  const line = tl?.timelines[player];
+  return (
+    <div>
+      <h2>Real players: HandHQ PokerStars $0.10/$0.25, 6-max, July 2009</h2>
+      <p className="lede">
+        Parameters were fitted on 1-3 July, hyper-parameters chosen on 4 July and every model scored once on 5-6 July, as fixed in the
+        pre-registration. Warm cohort: 300 players with at least 300 hands in both the training and the test period. Cold cohort: 300
+        players never seen before the test period.
+      </p>
+
+      <h3>RQ2-RQ4 · which model predicts a real player's next action best?</h3>
+      <div className="grid g2">
+        <Panel title="Test-period log-loss (nats per decision)" sub="Lower is better. Selected configurations of each family plus the fixed baselines.">
+          <Plot height={300} deps={[d]} data={(c) => [
+            { type: "bar", orientation: "h", name: "warm cohort", y: chosen.map((r) => r.model), x: chosen.map((r) => r.test_log_loss), marker: { color: c.series[0] }, hovertemplate: "%{y}: %{x:.4f}<extra>warm</extra>" },
+            { type: "bar", orientation: "h", name: "cold cohort (new players)", y: chosen.map((r) => r.model), x: chosen.map((r) => r.cold_test_log_loss), marker: { color: c.series[1] }, hovertemplate: "%{y}: %{x:.4f}<extra>cold</extra>" },
+          ]} layout={() => ({ barmode: "group", xaxis: { range: [0.55, 0.86], title: { text: "log-loss" } }, margin: { l: 140, r: 14, t: 6, b: 40 } })} />
+          <Legend items={[["warm cohort", "var(--s1)"], ["cold cohort", "var(--s2)"]]} />
+          <TableView rows={scores} cols={[{ key: "model", label: "model" }, { key: "val_log_loss", label: "validation", num: true, digits: 4 },
+            { key: "test_log_loss", label: "test (warm)", num: true, digits: 4 }, { key: "cold_test_log_loss", label: "test (cold)", num: true, digits: 4 },
+            { key: "test_accuracy", label: "top-1 acc.", num: true, digits: 3 }]} label="All configurations" />
+        </Panel>
+        <Panel title="Pre-registered comparisons" sub="Mean difference in log-loss (negative = first model better), 95% cluster-bootstrap interval over players, Holm-adjusted p.">
+          <Table rows={d.comparisons} cols={[
+            { key: "comparison", label: "comparison" },
+            { key: "mean_diff", label: "Δ", num: true, render: (r) => signed(r.mean_diff) },
+            { key: "ci", label: "95% CI", num: true, render: (r) => { const c = typeof r.ci95 === "string" ? JSON.parse(r.ci95) : r.ci95; return `${signed(c[0])} … ${signed(c[1])}`; } },
+            { key: "p_holm", label: "p (Holm)", num: true, render: (r) => (r.p_holm === null || r.p_holm === undefined ? "–" : fmt(r.p_holm, 4)) },
+            { key: "verdict", label: "verdict", render: (r) => (r.verdict ? <Verdict v={r.verdict} /> : <span className="ps">extra</span>) },
+          ]} />
+          <p className="note">Rows without a verdict are supplementary comparisons, not part of the pre-registered family.</p>
+        </Panel>
+      </div>
+
+      <div className="grid g2" style={{ marginTop: 14 }}>
+        <Panel title="RQ3 · how much memory?" sub="Static model with counts decaying by λ per hand: validation and test log-loss. λ = 1 is no forgetting.">
+          <Plot height={260} deps={[d]} data={(c) => {
+            const rows = d.lambda_curve.map((r) => ({ ...r, lam: r.lambda === null || r.lambda === undefined ? 1 : r.lambda })).filter((r) => r.family === "forgetting" || r.model === sel.static);
+            rows.sort((a, b) => a.lam - b.lam);
+            return [
+              { type: "scatter", mode: "lines+markers", name: "validation", x: rows.map((r) => r.lam), y: rows.map((r) => r.val_log_loss), line: { color: c.series[0], width: 2 }, marker: { size: 8 } },
+              { type: "scatter", mode: "lines+markers", name: "test", x: rows.map((r) => r.lam), y: rows.map((r) => r.test_log_loss), line: { color: c.series[1], width: 2 }, marker: { size: 8 } },
+            ];
+          }} layout={() => ({ xaxis: { title: { text: "λ (memory ≈ 1/(1−λ) hands)" } }, yaxis: { title: { text: "log-loss" } } })} />
+          <Legend items={[["validation (4 July)", "var(--s1)"], ["test (5-6 July)", "var(--s2)"]]} />
+        </Panel>
+        <Panel title="Exploratory follow-ups" sub={<span>Not pre-registered. <KindBadge kind="historical-oos" /></span>}>
+          <p className="ps" style={{ margin: "2px 0 6px" }}>{d.records["EXP-HYBRID"]?.headline}</p>
+          <Table rows={d.hybrid} cols={[{ key: "rho", label: "ρ (state tilt)", num: true, digits: 2 }, { key: "val_log_loss", label: "validation", num: true, digits: 5 }, { key: "test_log_loss", label: "test", num: true, digits: 5 }]} />
+          <p className="ps" style={{ margin: "10px 0 6px" }}>{d.records["EXP-TILT"]?.headline}</p>
+          <Table rows={d.tilt} cols={[{ key: "condition", label: "previous hand" }, { key: "decisions", label: "decisions", num: true, digits: 0 },
+            { key: "observed_aggression", label: "bet/raise rate", num: true, render: (r) => pct(r.observed_aggression) },
+            { key: "predicted_aggression", label: "predicted", num: true, render: (r) => pct(r.predicted_aggression) },
+            { key: "mean_residual_aggression", label: "residual", num: true, render: (r) => signed(r.mean_residual_aggression, 3) }]} />
+        </Panel>
+      </div>
+
+      <h3>The hidden states the HMM found in real players</h3>
+      <div className="grid g2">
+        <Panel title={`States of the selected model (${tl?.model ?? ""})`} sub="Family-level frequencies of each state and how long it lasts once entered. Labels are relative to the pool and describe behaviour, not people.">
+          <Table rows={profs} cols={[{ key: "state", label: "#", num: true, digits: 0 }, { key: "label", label: "label" },
+            { key: "open_or_limp", label: "plays first in", num: true, render: (r) => pct(r.open_or_limp) },
+            { key: "raise_first_in", label: "raises first in", num: true, render: (r) => pct(r.raise_first_in) },
+            { key: "bet_when_checked_to", label: "bets when checked to", num: true, render: (r) => pct(r.bet_when_checked_to) },
+            { key: "fold_vs_bet", label: "folds to a bet", num: true, render: (r) => pct(r.fold_vs_bet) },
+            { key: "bluff_share", label: "weak share of bets", num: true, render: (r) => pct(r.bluff_share) },
+            { key: "expected_duration_hands", label: "lasts (hands)", num: true, digits: 0 },
+            { key: "stationary_share", label: "time share", num: true, render: (r) => pct(r.stationary_share) }]} />
+        </Panel>
+        <Panel title="Hidden-state timeline of one real player" sub="Filtered state probabilities after each test-period hand (anonymised HandHQ id).">
+          {tl ? (<>
+            <Select label="Player" value={String(player)} options={tl.timelines.map((x, i): [string, string] => [String(i), `${x.player.slice(0, 10)}… (${x.hands} hands)`])} onChange={(v) => setPlayer(Number(v))} />
+            {line && <Plot height={240} deps={[player]} data={(c) => profs.map((p, k) => ({
+              type: "scatter", mode: "lines", stackgroup: "one", name: `${k}: ${p.label}`, x: line.post.map((_, i) => i + 1), y: line.post.map((r) => r[k]),
+              line: { width: 0.5, color: c.series[k % 8] }, fillcolor: c.series[k % 8], hovertemplate: `${k}: %{y:.2f}<extra></extra>`,
+            }))} layout={() => ({ yaxis: { range: [0, 1], title: { text: "P(state)" } }, xaxis: { title: { text: "test-period hand" } }, hovermode: "x unified", showlegend: false })} />}
+            <Legend items={profs.map((p, k) => [`${k}: ${p.label}`, `var(--s${(k % 8) + 1})`] as [string, string])} />
+          </>) : <p className="ps">No timelines exported.</p>}
+        </Panel>
+      </div>
+
+      <h3>RQ1 · how many hands until a statistic means something?</h3>
+      <div className="grid g2">
+        <Panel title="Stabilisation points" sub="n* = a + b of the Beta prior fitted to all training players by maximum marginal likelihood: after n* opportunities a player's own frequency gets half the weight.">
+          <Table rows={d.stabilisation} cols={[{ key: "statistic", label: "statistic", render: (r) => STAT_LABEL[r.statistic] ?? r.statistic },
+            { key: "prior_mean", label: "pool mean", num: true, render: (r) => pct(r.prior_mean) }, { key: "n_star", label: "n*", num: true, digits: 1 },
+            { key: "train_players", label: "players", num: true, digits: 0 }]} onRow={(r) => setStat(r.statistic)} selected={d.stabilisation.findIndex((r) => r.statistic === stat)} />
+          <p className="note">Click a row to see its reliability curve. {d.records["RQ1-REAL"]?.headline}</p>
+        </Panel>
+        <Panel title={`Split-half reliability: ${STAT_LABEL[stat] ?? stat}`} sub="Correlation between two disjoint samples of n opportunities per test-period player, against the prediction n / (n + n*).">
+          <Plot height={260} deps={[stat]} data={(c) => {
+            const ns: number[] = [];
+            for (let n = 1; n <= 400; n *= 1.15) ns.push(n);
+            return [
+              { type: "scatter", mode: "lines", name: "predicted n/(n+n*)", x: ns, y: ns.map((n) => n / (n + (st?.n_star ?? 1))), line: { color: c.muted, dash: "dot", width: 2 } },
+              { type: "scatter", mode: "markers", name: "observed", x: curves.map((r) => r.n), y: curves.map((r) => r.observed), marker: { color: c.series[0], size: 9 },
+                text: curves.map((r) => `${r.players} players`), hovertemplate: "n=%{x}: r=%{y:.3f} (%{text})<extra></extra>" },
+            ];
+          }} layout={() => ({ xaxis: { type: "log", title: { text: "opportunities per player (n)" } }, yaxis: { range: [0, 1], title: { text: "reliability" } } })} />
+        </Panel>
+      </div>
+
+      {plu && (<>
+        <h3>What showdowns hide: bluff shares with every card known (Pluribus hands)</h3>
+        <div className="grid g2">
+          <Panel title="Weak-hand share of postflop bets and raises" sub="True share (all hole cards known) with 95% bootstrap interval, against the share among bets that reached showdown, which is all a HUD sees.">
+            <Plot height={320} deps={[plu]} data={(c) => {
+              const rows = plu.players.slice().sort((a, b) => a.true_bluff_share - b.true_bluff_share);
+              return [
+                { type: "scatter", mode: "markers", name: "true (all cards)", y: rows.map((r) => r.player), x: rows.map((r) => r.true_bluff_share),
+                  error_x: { type: "data", symmetric: false, array: rows.map((r) => r.true_bluff_ci_hi - r.true_bluff_share), arrayminus: rows.map((r) => r.true_bluff_share - r.true_bluff_ci_lo), color: c.series[0], thickness: 1 },
+                  marker: { color: c.series[0], size: 9 } },
+                { type: "scatter", mode: "markers", name: "showdowns only", y: rows.map((r) => r.player), x: rows.map((r) => r.showdown_bluff_share), marker: { color: c.series[1], size: 9, symbol: "diamond" } },
+              ];
+            }} layout={() => ({ xaxis: { title: { text: "share of bets made with weak hands" }, tickformat: ".0%" }, margin: { l: 90, r: 14, t: 6, b: 40 } })} />
+            <Legend items={[["true (all cards)", "var(--s1)"], ["showdowns only", "var(--s2)"]]} />
+          </Panel>
+          <Panel title="By street" sub={plu.record?.headline}>
+            <Table rows={plu.by_street} cols={[{ key: "street", label: "street", render: (r) => ["preflop", "flop", "turn", "river"][r.street] },
+              { key: "aggressive_actions", label: "bets+raises", num: true, digits: 0 }, { key: "shown", label: "shown", num: true, digits: 0 },
+              { key: "true_bluff_share", label: "weak, true", num: true, render: (r) => pct(r.true_bluff_share) },
+              { key: "showdown_bluff_share", label: "weak, shown", num: true, render: (r) => pct(r.showdown_bluff_share) },
+              { key: "true_value_share", label: "strong, true", num: true, render: (r) => pct(r.true_value_share) },
+              { key: "showdown_value_share", label: "strong, shown", num: true, render: (r) => pct(r.showdown_value_share) }]} />
+            <TableView rows={plu.players} cols={[{ key: "player", label: "player" }, { key: "aggressive_actions", label: "bets+raises", num: true, digits: 0 },
+              { key: "true_bluff_share", label: "weak, true", num: true, render: (r) => pct(r.true_bluff_share) },
+              { key: "eb_bluff_share", label: "weak, shrunk (EB)", num: true, render: (r) => pct(r.eb_bluff_share) },
+              { key: "showdown_bluff_share", label: "weak, shown", num: true, render: (r) => pct(r.showdown_bluff_share) },
+              { key: "share_of_bets_shown", label: "bets shown", num: true, render: (r) => pct(r.share_of_bets_shown) }]} label="Per-player table" />
+          </Panel>
+        </div>
+      </>)}
+    </div>
+  );
+}

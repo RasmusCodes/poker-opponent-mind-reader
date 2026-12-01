@@ -179,7 +179,7 @@ class LogisticModel:
         if X.shape[0] > self.max_rows:
             pick = np.random.default_rng(self.seed).choice(X.shape[0], self.max_rows, replace=False)
             X, y = X[pick], y[pick]
-        self.clf = LogisticRegression(C=self.C, max_iter=300)
+        self.clf = LogisticRegression(C=self.C, max_iter=1000)
         self.clf.fit(X, y)
         return self
 
