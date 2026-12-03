@@ -4,20 +4,20 @@
   "title": "Exploratory: hidden states on top of each player's own statistics",
   "research_question": "RQ2",
   "data_kind": "historical-oos",
-  "created": "2026-12-03T01:06:08+00:00",
+  "created": "2026-12-03T12:11:03+00:00",
   "headline": "Exploratory: letting the 6 hidden states tilt each player's own statistics (rho = 0.5 chosen on validation) changes test log-loss by -0.0032 nats per decision (95% CI -0.0038 to -0.0025).",
   "verdict": "exploratory",
-  "git_commit": "ab81fb0"
+  "git_commit": "f0abc8e"
  },
  {
   "experiment_id": "EXP-TILT",
   "title": "Exploratory: do players play more aggressively after a big loss?",
   "research_question": "RQ3",
   "data_kind": "historical",
-  "created": "2026-12-03T05:58:03+00:00",
+  "created": "2026-12-03T12:11:05+00:00",
   "headline": "Exploratory: relative to hands after a neutral result, players bet or raise 0.8 percentage points less often than their own statistics predict after losing at least 20 big blinds (95% CI -1.5 to -0.2), and 1.4 points less after winning as much: no sign of loss-specific tilt towards aggression.",
   "verdict": "exploratory",
-  "git_commit": "ab81fb0"
+  "git_commit": "f0abc8e"
  },
  {
   "experiment_id": "PLU-SHOWDOWN",
@@ -34,10 +34,10 @@
   "title": "How many hands until a player's statistics are reliable? (HandHQ 25NL)",
   "research_question": "RQ1",
   "data_kind": "historical-oos",
-  "created": "2026-12-03T05:59:45+00:00",
+  "created": "2026-12-03T12:07:15+00:00",
   "headline": "The empirical-Bayes stabilisation point n* = a + b predicted split-half reliability within 0.10 in 92% of 24 (statistic, n) cells (pre-registered bar: 80%).",
   "verdict": "supported",
-  "git_commit": "ab81fb0"
+  "git_commit": "f0abc8e"
  },
  {
   "experiment_id": "RQ1-SYN",

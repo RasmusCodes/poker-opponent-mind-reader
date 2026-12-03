@@ -48,7 +48,9 @@ mindreader serve                              # local API and terminal at http:/
 ```
 
 Reproducing the studies needs the real data (see [docs/DATA.md](docs/DATA.md)), then `python scripts/reproduce.py`
-(about three hours on a laptop; every step is seeded, and a full re-run reproduced every number).
+(about three hours on a laptop; every step is seeded). A full re-run reproduced every pre-registered score, selection and
+verdict; the two sources of run-to-run variation it exposed (database row order before a seeded draw, process
+completion order) are fixed, as described in [docs/RESEARCH.md](docs/RESEARCH.md#reproducibility).
 
 ## How it relates to my other poker work
 

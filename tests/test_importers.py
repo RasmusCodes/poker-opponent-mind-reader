@@ -110,6 +110,40 @@ carol collected $1.60 from pot
 """
 
 
+PLO = """PokerStars Hand #200: Omaha Pot Limit ($0.25/$0.50 USD) - 2009/07/02 20:00:00 ET
+Table 'Beta' 6-max Seat #1 is the button
+Seat 1: dan ($50 in chips)
+Seat 2: eve ($50 in chips)
+Seat 3: fay ($50 in chips)
+eve: posts small blind $0.25
+fay: posts big blind $0.50
+*** HOLE CARDS ***
+Dealt to dan [Ah Kh Qd Jd]
+dan: raises $1.25 to $1.75
+eve: folds
+fay: calls $1.25
+*** FLOP *** [Th 9h 2c]
+fay: checks
+dan: bets $3
+fay: folds
+Uncalled bet ($3) returned to dan
+dan collected $3.75 from pot
+*** SUMMARY ***
+"""
+
+
+def test_plo_hands_import_and_get_situations():
+    h = list(iter_pokerstars_hands(PLO))[0]
+    assert h.players == ["eve", "fay", "dan"]        # [SB, BB, button]
+    assert h.variant == "PLO" and len(h.hole[2]) == 4
+    res = replay(h, strength=True)                  # percentiles are hold'em-only: PLO decisions get none
+    assert [x.action for x in res.decisions] == [RAISE, FOLD, CALL, CHECK, BET_LARGE, FOLD]
+    assert res.decisions[0].path[:3] == ("PRE_UNRAISED", "preflop", "first_in")
+    assert all(x.percentile is None for x in res.decisions)
+    net = [res.collected[i] - res.contrib[i] for i in range(h.n)]
+    assert net[2] == pytest.approx(3.5 + 0.5) and abs(sum(net)) < 1e-9   # dan wins fay's 3.5 bb + eve's 0.5 bb blind
+
+
 def test_pokerstars_round_trip_through_pehh():
     hands = list(iter_pokerstars_hands(PS))
     assert len(hands) == 1

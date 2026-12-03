@@ -1,7 +1,8 @@
 # Findings
 
 All numbers come from the records in `results/` (re-run end to end at commit `ab81fb0`; scores, selections and verdicts
-reproduced exactly; see "Reproducibility" below). Data kinds: **synthetic** (simulated opponents with known hidden
+reproduced exactly; RQ1-REAL, EXP-HYBRID and EXP-TILT were regenerated at `f0abc8e` after the fixes listed under
+"Reproducibility"; every record names the commit that produced it and whether the code differed from it, `git_dirty`). Data kinds: **synthetic** (simulated opponents with known hidden
 states), **historical-oos** (real HandHQ hands, fitted on 1-3 July, selected on 4 July, scored once on 5-6 July), and
 **historical** (descriptive analysis of real hands). The plan for the real-data tests and the exploitation study was
 committed before they were run: [PREREGISTRATION.md](PREREGISTRATION.md) (commit `d8cd865`).

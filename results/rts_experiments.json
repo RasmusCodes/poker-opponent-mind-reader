@@ -8,7 +8,7 @@
    "ci_hi": -0.002546088204122823,
    "p_value": 0.0005
   },
-  "logged": "2026-12-03T01:06:08+00:00",
+  "logged": "2026-12-03T12:11:03+00:00",
   "result_kind": "out_of_sample_test",
   "hypothesis": "RQ2",
   "dataset": "phh-dataset/handhq",
@@ -24,7 +24,7 @@
    "ci_hi": -0.0018986059866799455,
    "win_minus_neutral": -0.014092792254982856
   },
-  "logged": "2026-12-03T05:58:03+00:00",
+  "logged": "2026-12-03T12:11:05+00:00",
   "result_kind": "historical_analysis",
   "hypothesis": "RQ3",
   "dataset": "phh-dataset/handhq",
@@ -66,7 +66,7 @@
    "n_star_raise_flop_bet": 33.790827087634035,
    "n_star_river_bet_checked_to": 11.71847570141309
   },
-  "logged": "2026-12-03T05:59:45+00:00",
+  "logged": "2026-12-03T12:07:15+00:00",
   "result_kind": "out_of_sample_test",
   "hypothesis": "RQ1",
   "dataset": "phh-dataset/handhq",

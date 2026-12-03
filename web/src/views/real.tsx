@@ -100,6 +100,21 @@ function RealInner({ d, plu }: { d: RealData; plu: PluData | null }) {
       </div>
 
       <div className="grid g2" style={{ marginTop: 14 }}>
+        <Panel title="Diagnostics: calibration on the test days" sub="Every (decision, action) pair binned by its predicted probability; a calibrated model follows the diagonal.">
+          <Plot height={280} deps={[d]} data={(c) => {
+            const models = Array.from(new Set(d.calibration.map((r) => r.model as string)));
+            return [
+              { type: "scatter", mode: "lines", x: [0, 1], y: [0, 1], line: { color: c.muted, dash: "dot", width: 1 }, hoverinfo: "skip" },
+              ...models.map((m, i) => {
+                const rows = d.calibration.filter((r) => r.model === m);
+                return { type: "scatter", mode: "lines+markers", name: m, x: rows.map((r) => r.mean_pred), y: rows.map((r) => r.observed),
+                  line: { color: c.series[i], width: 2 }, marker: { size: 7 }, text: rows.map((r) => `${r.n.toLocaleString()} pairs`),
+                  hovertemplate: `${m}: predicted %{x:.2f}, observed %{y:.2f} (%{text})<extra></extra>` };
+              }),
+            ];
+          }} layout={() => ({ xaxis: { range: [0, 1], title: { text: "predicted probability" } }, yaxis: { range: [0, 1], title: { text: "observed frequency" } } })} />
+          <Legend items={Array.from(new Set(d.calibration.map((r) => r.model as string))).map((m, i) => [m, `var(--s${i + 1})`] as [string, string])} />
+        </Panel>
         <Panel title="RQ3 · how much memory?" sub="Static model with counts decaying by λ per hand: validation and test log-loss. λ = 1 is no forgetting.">
           <Plot height={260} deps={[d]} data={(c) => {
             const rows = d.lambda_curve.map((r): Row => ({ ...r, lam: r.lambda === null || r.lambda === undefined ? 1 : r.lambda })).filter((r) => r.family === "forgetting" || r.model === sel.static);
