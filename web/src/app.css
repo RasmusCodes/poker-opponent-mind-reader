@@ -88,6 +88,7 @@ button.btn:disabled { opacity: .5; cursor: default; }
 table.t { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 table.t th { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .03em; color: var(--muted); text-align: left; border-bottom: 1px solid var(--rule-strong); padding: 6px 8px; white-space: nowrap; }
 table.t td { border-bottom: 1px solid var(--rule); padding: 5px 8px; vertical-align: top; }
+table.t td.n { white-space: nowrap; }
 table.t td.n, table.t th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
 table.t tr.sel td { background: var(--accent-soft); }
 table.t tr.click { cursor: pointer; }

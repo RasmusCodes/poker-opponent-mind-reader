@@ -4,10 +4,10 @@
  "title": "Do exploitative adjustments earn more than a baseline against simulated opponents?",
  "research_question": "RQ5",
  "data_kind": "synthetic",
- "created": "2026-12-01T06:13:22+00:00",
+ "created": "2026-12-01T15:23:51+00:00",
  "package_version": "1.0.0",
  "model_version": "mindreader-models/1.0",
- "git_commit": "d8cd865",
+ "git_commit": "ab81fb0",
  "seeds": {
   "evaluation_base": 20261201,
   "library": 20261130
@@ -58,6 +58,10 @@
   "profiles": 11,
   "seeds": 8,
   "hands_per_match": 3000,
+  "pooled_static_minus_baseline": 14.437085262345676,
+  "pooled_hmm_minus_baseline": 12.316247544893372,
+  "pooled_oracle_minus_baseline": 10.22373211279461,
+  "pooled_hmm_minus_static": -2.120837717452302,
   "static_beats_baseline_profiles": 5,
   "hmm_beats_baseline_profiles": 5,
   "hmm_beats_static_switching_profiles": 0,

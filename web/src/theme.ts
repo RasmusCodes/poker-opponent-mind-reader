@@ -44,7 +44,8 @@ export function baseLayout(c: Colors, extra: Record<string, any> = {}): Record<s
     font: { family: "Inter, system-ui, sans-serif", size: 12, color: c.ink2 },
     margin: { l: 52, r: 14, t: 10, b: 44 }, hovermode: "closest",
     hoverlabel: { font: { family: "IBM Plex Mono, monospace", size: 11 }, bgcolor: c.surface, bordercolor: c.rule, font_color: c.ink },
-    legend: { orientation: "h", y: -0.22, font: { size: 11, color: c.ink2 } },
+    // series identity lives in the HTML legends under each chart (they never collide with axis titles)
+    showlegend: false, legend: { orientation: "h", y: -0.22, font: { size: 11, color: c.ink2 } },
     xaxis: axis(xaxis), yaxis: axis(yaxis), ...rest,
   };
 }

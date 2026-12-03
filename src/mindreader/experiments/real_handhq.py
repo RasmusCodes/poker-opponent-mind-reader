@@ -45,12 +45,14 @@ STATS = {
 
 def stat_rows(hq: HandHQ, name: str, t0: int, t1: int):
     unit, opp, succ = STATS[name]
+    # ORDER BY matters: the split-half draw below is seeded, so its input order must be deterministic (DuckDB's
+    # parallel scan returns rows in varying order; a first run without it gave slightly different reliabilities)
     if unit == "hand":
         q = f"""SELECT player, hand_key, MAX(CASE WHEN {succ} THEN 1 ELSE 0 END) AS y FROM d
-                WHERE street = 0 AND {opp} AND t >= {t0} AND t < {t1} GROUP BY player, hand_key"""
+                WHERE street = 0 AND {opp} AND t >= {t0} AND t < {t1} GROUP BY player, hand_key ORDER BY player, hand_key"""
     else:
         q = f"""SELECT player, hand_key, CASE WHEN {succ} THEN 1 ELSE 0 END AS y FROM d
-                WHERE {opp} AND t >= {t0} AND t < {t1}"""
+                WHERE {opp} AND t >= {t0} AND t < {t1} ORDER BY player, hand_key, "order\""""
     return hq.con.execute(q).df()
 
 
@@ -308,12 +310,14 @@ def main(argv=None):
     ap.add_argument("--processed", default="data/processed")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--skip-h1", action="store_true")
+    ap.add_argument("--only-h1", action="store_true")
     a = ap.parse_args(argv)
     hq = HandHQ(a.processed)
     t0 = time.time()
     if not a.skip_h1 and not a.quick:
         run_h1(hq)
-    run_models(hq, quick=a.quick)
+    if not a.only_h1:
+        run_models(hq, quick=a.quick)
     log(f"done in {time.time() - t0:.0f}s")
 
 

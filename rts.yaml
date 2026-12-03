@@ -1,0 +1,6 @@
+# RTS quant terminal manifest (optional). See the quant-terminal repository's sdk/rts_sdk.py.
+name: "Poker Opponent Mind Reader"
+category: "game_theory"
+summary: "Bayesian and hidden-Markov opponent modelling for poker: situation-conditioned HMMs, hierarchical priors and exploitation tests on 1.79M real HandHQ hands, the Pluribus hands and simulated opponents with known hidden states."
+data_sources: ["phh-dataset HandHQ PokerStars 25NL 6-max (MIT)", "phh-dataset Pluribus hands (MIT)", "synthetic opponents"]
+outputs: ["results/index.json", "results/rts_experiments.json", "results/*/result.json", "web/public/data/*.json"]

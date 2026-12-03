@@ -7,18 +7,37 @@ on:
 jobs:
   python:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.12"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.12"
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements.txt fastapi httpx
           pip install --no-deps -e .
-      - name: Tests (synthetic data only)
+      - name: Tests (synthetic data and committed results only)
         run: pytest -q -m "not slow"
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install mini-racer==0.14.1
+      - name: Type-check, parity tests (TypeScript engine vs Python golden values) and build, without Node
+        run: python scripts/build_web.py --test
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Same type check with Node and npm
+        working-directory: web
+        run: |
+          npm install --no-audit --no-fund
+          npm run typecheck

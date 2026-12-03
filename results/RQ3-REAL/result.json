@@ -4,10 +4,10 @@
  "title": "How fast should an opponent model adapt? (forgetting factor on real data)",
  "research_question": "RQ3",
  "data_kind": "historical-oos",
- "created": "2026-11-30T15:31:32+00:00",
+ "created": "2026-12-01T16:52:43+00:00",
  "package_version": "1.0.0",
  "model_version": "mindreader-models/1.0",
- "git_commit": "d8cd865",
+ "git_commit": "ab81fb0",
  "seeds": [
   20261129
  ],
@@ -42,13 +42,13 @@
  "metrics": {
   "best_lambda": 0.998,
   "H3_mean_diff": 0.014135765289623355,
-  "H3_p_holm": 0.0,
+  "H3_p_holm": 0.002,
   "hmm_expected_durations": 810.6033163365599
  },
  "tables": {
   "lambda_curve": "lambda_curve.csv"
  },
- "headline": "Best forgetting on validation (forgetting_l0.998) vs no forgetting: +0.0141 nats per decision on test (Holm p = 0).",
+ "headline": "Best forgetting on validation (forgetting_l0.998) vs no forgetting: +0.0141 nats per decision on test (Holm p = 0.002).",
  "verdict": "opposite direction",
  "notes": ""
 }

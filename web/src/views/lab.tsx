@@ -138,6 +138,32 @@ function LabInner({ d }: { d: LabData }) {
     return { name, acts, ...s, n: counts.reduce((a, b) => a + b, 0) };
   });
 
+  // aggression by street and response to bet sizes, read from each decision's situation path
+  const parts = (leaf: number) => d.tree.keys[leaf].split("|");
+  const STREETS = ["preflop", "flop", "turn", "river"];
+  const aggr = STREETS.map((sn) => {
+    let k = 0, n = 0;
+    decs.forEach((x) => {
+      const legal = d.tree.legal[x.family];
+      if (parts(x.leaf)[1] !== sn || !(legal[3] || legal[4] || legal[5])) return;
+      n += 1;
+      if (x.action >= 3) k += 1;
+    });
+    const [lo, hi] = betaInterval({ a: 1 + k, b: 1 + n - k }, 0.9);
+    return { street: sn, k, n, mean: (1 + k) / (2 + n), lo, hi };
+  });
+  const SIZES = ["small", "medium", "large", "over"];
+  const sizeRows = SIZES.map((sz) => {
+    const c = [0, 0, 0];
+    decs.forEach((x) => {
+      if (x.family !== 4) return;
+      const pr = parts(x.leaf)[2] ?? "";
+      if (!pr.endsWith(`_${sz}`)) return;
+      c[x.action === 0 ? 0 : x.action === 2 ? 1 : 2] += 1;
+    });
+    return { size: sz, n: c[0] + c[1] + c[2], ...dirichletSummary(c.map((v) => v + 1), 0.9) };
+  });
+
   return (
     <div>
       <h2>Opponent lab: watch the model read a simulated opponent</h2>
@@ -198,6 +224,7 @@ function LabInner({ d }: { d: LabData }) {
             type: "scatter", mode: "lines", name, x: ys.map((_, h) => h + 1), y: ys, line: { width: 2, color: c.series[i], dash: i === 5 ? "dot" : "solid" },
             hovertemplate: `${name}: %{y:.3f}<extra></extra>`,
           }))} layout={() => ({ yaxis: { title: { text: "mean log-loss so far" } }, xaxis: { title: { text: "hand" }, range: [Math.min(20, hands), hands] }, hovermode: "x unified" })} />
+          <Legend items={race.map(([name], i) => [name, `var(--s${i + 1})`] as [string, string])} />
           <TableView rows={race.map(([name, ys]) => ({ model: name, after_50: ys[Math.min(49, hands - 1)], after_200: ys[Math.min(199, hands - 1)], final: ys[hands - 1] }))}
             cols={[{ key: "model", label: "model" }, { key: "after_50", label: "after 50 hands", num: true }, { key: "after_200", label: "after 200", num: true }, { key: "final", label: "final", num: true }]} />
         </Panel>
@@ -215,7 +242,27 @@ function LabInner({ d }: { d: LabData }) {
             }),
           ]} layout={() => ({ xaxis: { range: [0, 1], title: { text: `P(${T.label.toLowerCase()})` } }, yaxis: { title: { text: "density" } },
             shapes: [{ type: "rect", x0: ci[0], x1: ci[1], y0: 0, y1: 1, yref: "paper", fillcolor: "rgba(127,127,127,0.10)", line: { width: 0 } }] })} />
+          <Legend items={[["prior (pool)", "var(--muted)"], ["posterior", "var(--accent)"],
+            ...statesInSession.map((s) => [`truth if ${STATE_LABELS[s]}`, `var(--s${s + 1})`] as [string, string])]} />
           <p className="note">90% credible interval {fmt(ci[0], 3)} – {fmt(ci[1], 3)}; dashed lines are the true values of the states this opponent visits (they differ by state, which is why a static average can miss).</p>
+        </Panel>
+      </div>
+
+      <div className="grid g2" style={{ margin: "14px 0" }}>
+        <Panel title="Aggression by street" sub="Share of bets and raises where one was allowed, with a 90% Beta(1,1) credible interval.">
+          <Plot height={220} deps={[session]} data={(c) => [{
+            type: "bar", x: aggr.map((r) => `${r.street} (n=${r.n})`), y: aggr.map((r) => r.mean), marker: { color: c.series[2] },
+            error_y: { type: "data", symmetric: false, array: aggr.map((r) => r.hi - r.mean), arrayminus: aggr.map((r) => r.mean - r.lo), color: c.ink2, thickness: 1 },
+            hovertemplate: "%{x}: %{y:.2f}<extra></extra>",
+          }]} layout={() => ({ yaxis: { range: [0, 1], title: { text: "P(bet or raise)" } }, margin: { l: 48, r: 8, t: 6, b: 40 } })} />
+        </Panel>
+        <Panel title="Response to bet sizes" sub="Facing a postflop bet or raise, by the price of the call (small < 0.22 ≤ medium < 0.30 ≤ large < 0.36 ≤ over), 90% Dirichlet intervals.">
+          <Plot height={220} deps={[session]} data={(c) => ["fold", "call", "raise"].map((a, j) => ({
+            type: "bar", name: a, x: sizeRows.map((r) => `${r.size} (n=${r.n})`), y: sizeRows.map((r) => r.mean[j]), marker: { color: c.series[j] },
+            error_y: { type: "data", symmetric: false, array: sizeRows.map((r) => r.hi[j] - r.mean[j]), arrayminus: sizeRows.map((r) => r.mean[j] - r.lo[j]), color: c.ink2, thickness: 1 },
+            hovertemplate: `${a}: %{y:.2f}<extra>%{x}</extra>`,
+          }))} layout={() => ({ barmode: "group", yaxis: { range: [0, 1] }, margin: { l: 36, r: 8, t: 6, b: 40 } })} />
+          <Legend items={[["fold", "var(--s1)"], ["call", "var(--s2)"], ["raise", "var(--s3)"]]} />
         </Panel>
       </div>
 

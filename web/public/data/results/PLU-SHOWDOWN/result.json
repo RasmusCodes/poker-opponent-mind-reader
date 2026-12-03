@@ -1,0 +1,46 @@
+{
+ "schema": "mindreader-results/1",
+ "experiment_id": "PLU-SHOWDOWN",
+ "title": "What showdowns hide: bluff shares with full information (Pluribus hands)",
+ "research_question": "RQ1/RQ4",
+ "data_kind": "historical",
+ "created": "2026-12-01T15:24:26+00:00",
+ "package_version": "1.0.0",
+ "model_version": "mindreader-models/1.0",
+ "git_commit": "ab81fb0",
+ "seeds": [
+  20261202
+ ],
+ "config": {
+  "bluff": "postflop bet or raise with made-hand percentile < 0.45 (includes draws)",
+  "value": "postflop bet or raise with percentile >= 0.80",
+  "interval": "Beta(1,1) posterior, 90% equal-tailed",
+  "bootstrap": "500 resamples of hands per player"
+ },
+ "data_provenance": {
+  "dataset": "phh-dataset/pluribus",
+  "upstream": "https://github.com/uoftcprg/phh-dataset",
+  "upstream_commit": "e47fbd5816372360bade4de5d712346fe1bb70f6",
+  "licence": "MIT (phh-dataset)",
+  "hands": 10000
+ },
+ "metrics": {
+  "players": 14,
+  "aggressive_actions": 7626,
+  "share_of_bets_shown": 0.2797010228166798,
+  "true_bluff_share_all": 0.2532126934172568,
+  "showdown_bluff_share_all": 0.21612751992498827,
+  "mean_bias_per_player": -0.04986324282648495,
+  "showdown_interval_coverage": 0.9285714285714286,
+  "pluribus_true_bluff_share": 0.2511380880121396,
+  "humans_true_bluff_share": 0.2536461636017755,
+  "eb_prior_strength": 993.5477455126139
+ },
+ "tables": {
+  "players": "players.csv",
+  "by_street": "by_street.csv"
+ },
+ "headline": "Only 28% of postflop bets and raises reach showdown; the bluff share among shown bets is 21.6% against a true 25.3%, and a showdown-only 90% interval covers a player's true share 93% of the time.",
+ "verdict": null,
+ "notes": ""
+}

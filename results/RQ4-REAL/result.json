@@ -4,10 +4,10 @@
  "title": "Avoiding over-fitting on small samples: new players and model size",
  "research_question": "RQ4",
  "data_kind": "historical-oos",
- "created": "2026-11-30T15:31:33+00:00",
+ "created": "2026-12-01T16:52:44+00:00",
  "package_version": "1.0.0",
  "model_version": "mindreader-models/1.0",
- "git_commit": "d8cd865",
+ "git_commit": "ab81fb0",
  "seeds": [
   20261129
  ],
@@ -44,8 +44,8 @@
   "cold_frequency": 0.788432604711256,
   "cold_leaf_frequency": 0.8367482584106667,
   "cold_population": 0.7913981705549091,
-  "H4a_p_holm": 0.0,
-  "H4b_p_holm": 0.0
+  "H4a_p_holm": 0.002,
+  "H4b_p_holm": 0.002
  },
  "tables": {
   "cold_scores": "cold_scores.csv",

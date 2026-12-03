@@ -55,7 +55,7 @@ def hybrid_filter(ds, p_static, p_pop, hmm, rho: float):
     return pred
 
 
-def run(processed: str = "data/processed") -> None:
+def run(processed: str = "data/processed", parts=("hybrid", "tilt")) -> None:
     t0 = time.time()
     hq = HandHQ(processed)
     tree, index = hq.tree()
@@ -74,12 +74,20 @@ def run(processed: str = "data/processed") -> None:
     val = (ds.t >= PERIODS["validation"][0]) & (ds.t < PERIODS["validation"][1])
     test = ds.t >= PERIODS["test"][0]
     rows, preds = [], {}
-    for rho in (0.0, 0.25, 0.5, 1.0):
+    for rho in ((0.0, 0.25, 0.5, 1.0) if "hybrid" in parts else ()):
         p = hybrid_filter(ds, p_static, p_pop, hmm, rho)
         ll = decision_logloss(p, ds.action)
         rows.append({"rho": rho, "val_log_loss": float(ll[val].mean()), "test_log_loss": float(ll[test].mean())})
         preds[rho] = ll
         log(f"hybrid rho={rho}: val {rows[-1]['val_log_loss']:.5f} test {rows[-1]['test_log_loss']:.5f}")
+    if "hybrid" in parts:
+        _write_hybrid(hq, ds, rows, preds, test)
+    if "tilt" in parts:
+        _tilt(hq, ds, df, p_static, rng)
+    log(f"exploratory done in {time.time() - t0:.0f}s")
+
+
+def _write_hybrid(hq, ds, rows, preds, test) -> None:
     best = min(rows, key=lambda r: r["val_log_loss"])["rho"]
     comp = cluster_bootstrap_diff(preds[best][test], preds[0.0][test], ds.player[test], seed=SEED)
     write_result("EXP-HYBRID", "Exploratory: hidden states on top of each player's own statistics", "RQ2", "historical-oos",
@@ -92,7 +100,9 @@ def run(processed: str = "data/processed") -> None:
                            f"(95% CI {comp['ci95'][0]:+.4f} to {comp['ci95'][1]:+.4f})."),
                  verdict="exploratory")
 
-    # ---- tilt: residual aggression after big results
+
+def _tilt(hq, ds, df, p_static, rng) -> None:
+    """Residual aggression after big results (see the module docstring)."""
     step_of, step_player, step_hand, bounds = ds.steps()
     net_step = np.zeros(len(step_player))
     net_step[step_of] = df["net"].to_numpy()
@@ -138,12 +148,23 @@ def run(processed: str = "data/processed") -> None:
                  seeds=[SEED], data_provenance=hq.provenance(),
                  config={"pre_registered": False, "big_result_bb": 20, "neutral_bb": 5,
                          "residual": "1[bet or raise] - static model's predicted probability of a bet or raise"},
-                 headline=(f"Exploratory: in the hand after losing at least 20 big blinds, players bet or raise "
-                           f"{d['diff_vs_neutral']:+.3f} more often than the static model predicts, relative to neutral hands "
-                           f"(95% CI {d['ci95'][0]:+.3f} to {d['ci95'][1]:+.3f})."),
+                 headline=(f"Exploratory: relative to hands after a neutral result, players bet or raise "
+                           f"{abs(100 * d['diff_vs_neutral']):.1f} percentage points {'less' if d['diff_vs_neutral'] < 0 else 'more'} "
+                           f"often than their own statistics predict after losing at least 20 big blinds (95% CI "
+                           f"{100 * d['ci95'][0]:+.1f} to {100 * d['ci95'][1]:+.1f}), and "
+                           f"{abs(100 * comps['after_big_win']['diff_vs_neutral']):.1f} points "
+                           f"{'less' if comps['after_big_win']['diff_vs_neutral'] < 0 else 'more'} after winning as much: "
+                           f"no sign of loss-specific tilt towards aggression."
+                           if d['diff_vs_neutral'] < 0 and comps['after_big_win']['diff_vs_neutral'] < 0 else
+                           f"Exploratory: after losing at least 20 big blinds players bet or raise {100 * d['diff_vs_neutral']:+.1f} "
+                           f"percentage points relative to neutral hands (95% CI {100 * d['ci95'][0]:+.1f} to {100 * d['ci95'][1]:+.1f})."),
                  verdict="exploratory")
-    log(f"exploratory done in {time.time() - t0:.0f}s")
 
 
 if __name__ == "__main__":
-    run()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--processed", default="data/processed")
+    ap.add_argument("--only", nargs="*", choices=["hybrid", "tilt"])
+    a = ap.parse_args()
+    run(a.processed, tuple(a.only) if a.only else ("hybrid", "tilt"))

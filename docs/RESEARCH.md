@@ -1,0 +1,139 @@
+# Findings
+
+All numbers come from the records in `results/` (re-run end to end at commit `ab81fb0`; scores, selections and verdicts
+reproduced exactly; see "Reproducibility" below). Data kinds: **synthetic** (simulated opponents with known hidden
+states), **historical-oos** (real HandHQ hands, fitted on 1-3 July, selected on 4 July, scored once on 5-6 July), and
+**historical** (descriptive analysis of real hands). The plan for the real-data tests and the exploitation study was
+committed before they were run: [PREREGISTRATION.md](PREREGISTRATION.md) (commit `d8cd865`).
+
+## Pre-registered hypotheses
+
+| | Hypothesis | Result | Verdict |
+|---|---|---|---|
+| H1 | The pool's empirical-Bayes prior strength n* predicts split-half reliability n/(n + n*) within ±0.10 in ≥ 80% of cells | 22 of 24 cells (92%) | **supported** |
+| H2 | The selected HMM beats the selected static model on warm-cohort test log-loss | HMM worse by +0.0107 nats/decision (95% CI +0.0081 to +0.0135), Holm p = 0.002 | **opposite direction** |
+| H3 | The selected forgetting model beats the static model | worse by +0.0141 (CI +0.0120 to +0.0163), Holm p = 0.002 | **opposite direction** |
+| H4 | For new players, the static hierarchical model beats raw HUD frequencies and finest-situation frequencies | −0.0419 (CI −0.0465 to −0.0370) and −0.0902 (CI −0.0979 to −0.0827), Holm p = 0.002 each | **supported** |
+| H5a | Exploit-static and exploit-HMM beat the baseline (95% CI above zero) against most of 11 simulated profiles | 5 of 11 each | **not supported** |
+| H5b | Exploit-HMM beats exploit-static against switching profiles but not stationary ones | 0 of 4 switching, 0 of 7 stationary | **not supported** |
+
+(Bootstrap p-values cannot resolve below 1/2,000 = 0.0005; four tests, so Holm's smallest adjusted value is 0.002.)
+
+## RQ1 · How many observations are needed?
+
+*Real data (RQ1-REAL).* Fitted prior strengths n* (opportunities until a player's own frequency gets half the weight):
+VPIP 9.5, flop c-bet 10.8, fold to a 3-bet 11.1, river bet when checked to 11.7, PFR 20.9, fold to a flop bet 24.3,
+raise a flop bet 33.8, 3-bet 46.6. The theoretical reliability curve n/(n + n*) (derived in tutorial 03) matched the
+measured split-half reliability on test-period players.
+
+*Synthetic (RQ1-SYN).* With each style's true tables known, the posterior put 95% on an opponent's true style after a
+median of 39 hands (seven styles, uniform prior). The KL rate to the nearest alternative style orders the difficulty:
+styles that differ mainly in how they play strong hands take longest. A flat-prior 90% Beta interval had frequentist
+coverage between 0.88 and 0.96 at every n from 5 to 1,000 (400 simulated players per cell, so ±0.03 is noise).
+
+## RQ2 · When does an HMM beat static statistics?
+
+*Synthetic (RQ2-SYN).* In all 18 cells of the phase diagram (3 state separations × 6 regime lengths) the 2-state HMM beat
+the per-player static model, by 0.011 to 0.053 nats per decision, with the largest gains for well-separated states and
+regimes of 100-1,000 hands. It also won with no switching at all (0.030 on average), because the simulated players come
+from two discrete styles that the HMM pools: identifying the style once is worth more than estimating hundreds of cells
+per player.
+
+*Real data (RQ2-REAL, H2).* The opposite. Test log-loss on 634,980 warm-cohort decisions:
+
+| model | test log-loss | | model | test log-loss |
+|---|---|---|---|---|
+| population only | 0.6857 | | HMM, K = 6 (selected) | 0.6296 |
+| raw HUD (family × street) | 0.6658 | | type mixture, K = 6 | 0.6324 |
+| raw finest situation | 0.6519 | | forgetting, λ = 0.998 | 0.6330 |
+| **static hierarchical, κ = 8** | **0.6189** | | logistic regression | 0.6209 |
+
+With hundreds to thousands of hands per player, a player's own smoothed statistics beat a handful of shared states.
+Real players form a continuum; the six learned states are broad (from "tight passive value-heavy" to "loose") and very
+persistent (expected durations of 300 to 2,100 hands), so the HMM behaves almost like a type mixture. Within the shared-
+state family dynamics did help: the HMM beat the no-switching mixture by 0.0029 (CI 0.0014 to 0.0043) and the best
+forgetting model by 0.0035. For new players (cold cohort) the HMM and the static model were level (−0.0005, CI −0.0036
+to +0.0023), and logistic regression was best (0.7323 vs 0.7466).
+
+*Exploratory (EXP-HYBRID, not pre-registered).* Letting the HMM's states tilt each player's own statistics,
+E ∝ p_static · (θ_state/θ_pool)^ρ, with ρ = 0.5 chosen on validation, improved on the static model by 0.0032 nats per
+decision on the test days (95% CI 0.0025 to 0.0038). It was designed after H2's result was known, so it is a lead, not a
+finding: it needs a fresh pre-registered test on other data (other stakes or sites in the PHH dataset).
+
+## RQ3 · How quickly should a model adapt?
+
+*Synthetic (RQ3-SYN).* The best fixed forgetting factor tracked the regime length: λ* = 0.80 (20-hand regimes), 0.90
+(50), 0.95 (100), 0.97 (200), 0.99 (500), 0.995 (2,000 and no switching), as the bias-variance derivation in tutorial 07
+predicts. The HMM beat the best fixed memory at every regime length.
+
+*Real data (RQ3-REAL, H3).* Every amount of forgetting hurt, monotonically: from λ = 0.9 (0.6801) to λ = 0.998 (0.6330),
+all worse than no forgetting (0.6189). Over a six-day window these players were stable.
+
+*Exploratory (EXP-TILT, not pre-registered).* Do players change after a big result? Residual aggression (bet or raise,
+minus the static model's predicted probability of doing so) in the hand after a big pot, relative to hands after a
+neutral result: after losing at least 20 big blinds −0.008 (95% cluster-bootstrap CI −0.015 to −0.002; 15,763
+decisions), after winning at least 20 big blinds −0.014 (CI −0.019 to −0.009; 21,373 decisions). Both kinds of big pot
+are followed by slightly more cautious play than the player's own statistics predict; there is no sign of loss-specific
+"tilt" towards aggression in this sample. Caveats: each hand's result is reconstructed from the actions (rake and side
+pots ignored), the comparison is observational, and it was designed after the pre-registered results were known.
+
+## RQ4 · How to avoid over-fitting small samples
+
+*Real data (RQ4-REAL, H4).* For 300 players never seen before the test period (294,648 decisions), hierarchical shrinkage
+beat raw HUD frequencies by 0.042 and finest-situation frequencies by 0.090 nats per decision. Raw finest-situation
+frequencies were the worst model for new players (0.8368, worse than the population alone at 0.7914) but better than
+coarse HUD statistics for regulars (0.6519 vs 0.6658): fine situations pay off only with enough data, which is what the
+tree smoothing exploits.
+
+*Synthetic (RQ4-SYN).* Learning curves on held-out stationary players: after 10-24 hands, raw finest-situation
+frequencies scored 1.088, raw HUD 1.045, static κ = 8 0.920, a 7-type mixture 0.879 and the style oracle 0.866. Full
+"deviation transfer" (tilting fine situations by a player's coarse deviation) over-fitted badly (1.139 with κ = 2,
+0.998 with κ = 8), a failed idea kept as an option. For a 3-state truth, held-out likelihood was highest at K = 6, and
+training likelihood was not monotone in K (EM local optima): hand-level states also absorb the correlation of one hand's
+decisions through the shared cards (tutorial 08).
+
+*Full information (PLU-SHOWDOWN).* In the Pluribus hands only 28% of postflop bets and raises reached showdown; the weak-
+hand share among shown bets was 21.6% against 25.3% for all bets. A showdown-only 90% interval still covered each
+player's true share 93% of the time, because per-player samples were small and the intervals wide; the bias would
+dominate with more data.
+
+## RQ5 · Exploitation in simulation (RQ5-SYN, H5)
+
+Eleven profiles × 8 seeds × 3,000 hands, the same decks for every strategy. Pooled over all 88 matches (supplementary, not
+pre-registered), the static exploiter earned 14.4 bb/100 more than the baseline, the HMM exploiter 12.3, the true-state
+oracle 10.2, and the HMM exploiter 2.1 less than the static one. Per profile, intervals over 8 seeds were wide and only 5 of
+11 were significantly positive for each exploiter. The oracle (true hidden state, true tables) not beating the model-based
+exploiters shows the limit of the one-step EV rule: better beliefs do not help a decision rule that cannot use them. Every
+hero won against these archetypes (the baseline from 21 to 84 bb/100), so the simulated pool is soft.
+
+## Failed or negative results, in one place
+
+* Shared hidden states lose to individual statistics on real players (H2), and forgetting never helped (H3).
+* Exploitation gains in simulation were real on average but not reliable per opponent (H5a), and dynamics did not improve
+  exploitation (H5b).
+* Deviation transfer over-fits.
+* Held-out likelihood over-states the number of behavioural styles when states are hand-level.
+* The true-state oracle was not the best exploiter: the decision rule, not the beliefs, limited the gains.
+* Showdown-only bluff estimates are biased low.
+
+## Deviations from the pre-registration
+
+1. **Statistic definitions (H1).** "Fold to flop c-bet" and "flop check-raise" became "fold to a flop bet" and "raise a
+   flop bet": the situation encoding records whether the player had the initiative but not who made the bet faced or
+   whether the player checked earlier in the street. Decided before H1 was run.
+2. **A pipeline smoke test** on 40 warm and 40 cold players printed test-period scores before the full run (it showed
+   the static model ahead). Nothing in the plan was changed afterwards; the full run used the committed grids and cohorts.
+3. **Bootstrap p-values** are floored at 1/2,000 instead of printed as 0 (presentation only; verdicts unchanged).
+4. **Net results per hand.** The first build of the decision tables computed each hand's net result from the source's
+   `winnings` field and did not return uncalled bets. The field turned out to be missing or zero in most HandHQ hands, so
+   the result is now reconstructed from the actions (Pluribus: exact finishing stacks). Only EXP-TILT uses it; the rebuilt
+   tables were verified identical to the original ones in every other column, row by row (`scripts/compare_processed.py`).
+5. **Logistic regression** ran with max_iter = 1000 instead of the default 300 (convergence), set before the full run.
+
+## Reproducibility
+
+`python scripts/reproduce.py` re-runs every study. A full re-run (synthetic, exploitation, Pluribus, real data,
+exploratory, export) reproduced every pre-registered score, selection and verdict exactly. Two non-determinisms were found
+and fixed: the H1 split-half draws depended on the order in which DuckDB returned rows (individual reliabilities moved
+by about 0.01; the verdict and the share of cells within ±0.10 were unchanged), now fixed with an ORDER BY and re-run;
+and RQ5's raw match table was written in completion order (now sorted; aggregates were identical).

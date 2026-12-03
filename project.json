@@ -1,0 +1,40 @@
+{
+  "schema": "rasmus-quant-project/1",
+  "name": "poker-opponent-mind-reader",
+  "title": "Poker Opponent Mind Reader",
+  "version": "1.0.0",
+  "model_version": "mindreader-models/1.0",
+  "category": "game_theory",
+  "investment_signal": false,
+  "summary": "Infers hidden, changing opponent tendencies from actions in context (Beta/Dirichlet posteriors, hierarchical priors, hidden Markov models with situation-conditioned emissions), tests them on real hand histories with a pre-registered chronological split, and measures what exploiting them is worth against simulated opponents.",
+  "repository": "https://github.com/RasmusCodes/poker-opponent-mind-reader",
+  "demo": "https://rasmuscodes.github.io/projects/poker-mind-reader/",
+  "licence": "MIT",
+  "language": ["Python", "TypeScript"],
+  "entry_points": {
+    "cli": "mindreader",
+    "api": "mindreader.api.server:app",
+    "reproduce": "python scripts/reproduce.py",
+    "web_build": "python scripts/build_web.py --test"
+  },
+  "data_sources": [
+    {"name": "HandHQ PokerStars $0.10/$0.25 6-max, 1-6 July 2009", "provider": "uoftcprg/phh-dataset", "commit": "e47fbd5", "licence": "MIT", "kind": "historical"},
+    {"name": "Pluribus hands (Brown & Sandholm 2019)", "provider": "uoftcprg/phh-dataset", "commit": "e47fbd5", "licence": "MIT", "kind": "historical"},
+    {"name": "synthetic opponents with known hidden states", "provider": "this repository", "kind": "synthetic"}
+  ],
+  "outputs": {
+    "experiment_records": "results/<ID>/result.json",
+    "index": "results/index.json",
+    "rts_sdk": "results/rts_experiments.json",
+    "web": "web/public/data/*.json",
+    "schemas": "docs/SCHEMAS.md"
+  },
+  "pre_registration": "docs/PREREGISTRATION.md",
+  "research_questions": {
+    "RQ1": "How many observations are needed to identify tendencies?",
+    "RQ2": "When does an HMM outperform static opponent statistics?",
+    "RQ3": "How quickly should the model adapt?",
+    "RQ4": "How do we avoid overfitting to small samples?",
+    "RQ5": "Can exploitative strategies improve expected value against simulated opponents?"
+  }
+}

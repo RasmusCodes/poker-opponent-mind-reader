@@ -75,8 +75,17 @@ def _process_batch(args) -> dict:
             stats["hands_kept"] += 1
             key = int(d["hand"]) if source != "pluribus" else folder_key + int(d.get("hand", 0))
             t = _epoch(h.time)
-            wins = h.winnings or [0.0] * h.n
-            net = [wins[i] - res.contrib[i] for i in range(h.n)]
+            if d.get("finishing_stacks"):          # exact: Pluribus logs record every finishing stack
+                order = list(range(h.n)) if not (h.n == 2 and d["blinds_or_straddles"][0] > d["blinds_or_straddles"][1]) else [1, 0]
+                fs = [float(d["finishing_stacks"][o]) / h.big_blind for o in order]
+                net = [fs[i] - h.stacks[i] for i in range(h.n)]
+                stats["net_from_stacks"] += 1
+            elif res.collected is not None:       # reconstructed from folds / shown hands (rake ignored)
+                net = [res.collected[i] - res.contrib[i] for i in range(h.n)]
+                stats["net_settled"] += 1
+            else:
+                net = [float("nan")] * h.n
+                stats["net_unknown"] += 1
             for x in res.decisions:
                 cols["hand_key"].append(key)
                 cols["t"].append(t)

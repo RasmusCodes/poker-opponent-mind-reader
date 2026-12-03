@@ -4,10 +4,10 @@
  "title": "Avoiding over-fitting: shrinkage, raw frequencies and model size",
  "research_question": "RQ4",
  "data_kind": "synthetic",
- "created": "2026-12-01T06:07:22+00:00",
+ "created": "2026-12-01T14:54:10+00:00",
  "package_version": "1.0.0",
  "model_version": "mindreader-models/1.0",
- "git_commit": "d8cd865",
+ "git_commit": "ab81fb0",
  "seeds": [
   20261130
  ],
@@ -36,7 +36,7 @@
   "learning_curves": "learning_curves.csv",
   "model_size": "model_size.csv"
  },
- "headline": "Raw frequencies at the finest situation over-fit badly early on; hierarchical shrinkage and a type mixture are best with few hands. Held-out likelihood picks K = 6 for a 3-state truth while training likelihood keeps rising with K.",
+ "headline": "Raw frequencies at the finest situation over-fit badly early on; hierarchical shrinkage and a type mixture are best with few hands. For a 3-state truth, held-out likelihood is highest at K = 6: hand-level states also absorb the correlation between one hand's decisions (shared cards), so extra states are not extra personalities; training likelihood is not monotone in K (EM local optima).",
  "verdict": null,
  "notes": ""
 }

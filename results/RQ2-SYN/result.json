@@ -4,10 +4,10 @@
  "title": "When does a hidden-Markov model beat static statistics? (phase diagram)",
  "research_question": "RQ2",
  "data_kind": "synthetic",
- "created": "2026-11-30T14:45:06+00:00",
+ "created": "2026-12-01T14:47:02+00:00",
  "package_version": "1.0.0",
  "model_version": "mindreader-models/1.0",
- "git_commit": "d8cd865",
+ "git_commit": "ab81fb0",
  "seeds": [
   20261130
  ],
@@ -48,12 +48,14 @@
  "metrics": {
   "cells": 18,
   "cells_hmm_significantly_better": 18,
-  "cells_hmm_significantly_worse": 0
+  "cells_hmm_significantly_worse": 0,
+  "largest_gain": -0.05258776755789527,
+  "mean_gain_without_switching": -0.02980914733489882
  },
  "tables": {
   "phase_diagram": "phase_diagram.csv"
  },
- "headline": "The HMM beat static statistics (95% CI below zero) in 18 of 18 cells; gains concentrate where regimes last tens to hundreds of hands and states differ.",
+ "headline": "The HMM beat static statistics (95% CI below zero) in 18 of 18 cells, by 0.011 to 0.053 nats per decision (largest: far pair, regimes of 1000.0 hands). It also won without any switching (0.030 on average), because simulated opponents come from a few discrete styles that a 2-state model pools.",
  "verdict": null,
  "notes": ""
 }

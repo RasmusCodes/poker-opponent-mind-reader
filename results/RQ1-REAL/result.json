@@ -4,10 +4,10 @@
  "title": "How many hands until a player's statistics are reliable? (HandHQ 25NL)",
  "research_question": "RQ1",
  "data_kind": "historical-oos",
- "created": "2026-11-30T14:46:05+00:00",
+ "created": "2026-12-03T05:59:45+00:00",
  "package_version": "1.0.0",
  "model_version": "mindreader-models/1.0",
- "git_commit": "d8cd865",
+ "git_commit": "ab81fb0",
  "seeds": [
   20261129
  ],
@@ -32,7 +32,7 @@
   "licence": "MIT (phh-dataset)",
   "filter": "6-max tables only",
   "hands_kept": 1790777,
-  "built": "2026-11-27T15:01:18"
+  "built": "2026-12-02T09:25:48"
  },
  "metrics": {
   "cells": 24,

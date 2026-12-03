@@ -67,6 +67,32 @@ def _write(name: str, obj) -> None:
     print(f"wrote {name} ({(OUT / name).stat().st_size / 1024:.0f} KB)")
 
 
+def player_profiles(players: list[str]) -> list[dict]:
+    """Counts (yes, opportunities) of the pre-registered statistics for a few anonymised real players, per period.
+    The terminal turns them into Beta posteriors with the pool's empirical-Bayes prior (RQ1-REAL)."""
+    processed = ROOT / "data" / "processed"
+    if not (processed / "handhq" / "manifest.json").exists():
+        return []
+    from ..datasets.handhq import PERIODS, HandHQ
+    from ..experiments.real_handhq import STATS
+    hq = HandHQ(processed)
+    hq.con.execute("CREATE OR REPLACE TEMP TABLE pp(player VARCHAR)")
+    hq.con.executemany("INSERT INTO pp VALUES (?)", [(p,) for p in players])
+    out = {p: {"player": p, "stats": {}} for p in players}
+    for name, (unit, opp, succ) in STATS.items():
+        for period, (t0, t1) in PERIODS.items():
+            if unit == "hand":
+                q = f"""SELECT player, SUM(y), COUNT(*) FROM (SELECT player, hand_key, MAX(CASE WHEN {succ} THEN 1 ELSE 0 END) AS y
+                        FROM d WHERE street = 0 AND {opp} AND t >= {t0} AND t < {t1} AND player IN (SELECT player FROM pp)
+                        GROUP BY player, hand_key) GROUP BY player"""
+            else:
+                q = f"""SELECT player, SUM(CASE WHEN {succ} THEN 1 ELSE 0 END), COUNT(*) FROM d
+                        WHERE {opp} AND t >= {t0} AND t < {t1} AND player IN (SELECT player FROM pp) GROUP BY player"""
+            for p, k, n in hq.con.execute(q).fetchall():
+                out[p]["stats"].setdefault(name, {})[period] = [int(k), int(n)]
+    return [out[p] for p in players]
+
+
 def export_meta() -> None:
     exps = []
     for rec in load_index():
@@ -173,6 +199,7 @@ def export_results() -> None:
     tl = RESULTS / "RQ2-REAL" / "timelines.json"
     if tl.exists():
         real["timelines"] = json.loads(tl.read_text(encoding="utf-8"))
+        real["player_profiles"] = player_profiles([t["player"] for t in real["timelines"]["timelines"]])
     _write("real.json", real)
     _write("synthetic.json", {
         "rq1": {"beta_concentration": read_table("RQ1-SYN", "beta_concentration"),

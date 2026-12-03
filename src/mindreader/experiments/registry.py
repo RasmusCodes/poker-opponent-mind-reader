@@ -49,6 +49,16 @@ def _git_commit() -> str | None:
         return None
 
 
+def _git_dirty() -> bool | None:
+    """True when code that produces results (src/, scripts/) differs from the recorded commit."""
+    try:
+        out = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", "src", "scripts"],
+                             capture_output=True, text=True)
+        return bool(out.stdout.strip())
+    except Exception:
+        return None
+
+
 def _write_csv(path: Path, rows: list[dict]) -> None:
     if not rows:
         path.write_text("", encoding="utf-8")
@@ -80,6 +90,7 @@ def write_result(exp_id: str, title: str, research_question: str, data_kind: str
         "schema": SCHEMA_VERSION, "experiment_id": exp_id, "title": title, "research_question": research_question,
         "data_kind": data_kind, "created": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "package_version": __version__, "model_version": MODEL_VERSION, "git_commit": _git_commit(),
+        "git_dirty": _git_dirty(),
         "seeds": seeds, "config": config or {}, "data_provenance": data_provenance or {}, "metrics": metrics,
         "tables": table_files, "headline": headline, "verdict": verdict, "notes": notes,
     }

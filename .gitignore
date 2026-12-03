@@ -11,6 +11,7 @@ build/
 /logs/
 /scratch/
 
-# web build intermediates
+# web build intermediates and output (rebuilt by scripts/build_web.py)
 /web/.vendor-cache/
 /web/node_modules/
+/web/dist/

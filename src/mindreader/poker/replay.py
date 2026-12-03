@@ -50,6 +50,35 @@ class ReplayResult:
         self.pot: float = 0.0
         self.contrib: list[float] = []
         self.folded: set = set()
+        self.uncalled: tuple | None = None
+        self.collected: list | None = None     # pot share per player when the result can be settled, else None
+
+
+def _settle(hand: HandRecord, res: "ReplayResult", folded: set, board: list) -> list | None:
+    """Who collected the pot, reconstructed from the actions (rake and side pots are ignored).
+
+    Everyone else folded: the last player takes the pot. Showdown: the best hand among players whose cards were shown
+    takes it (ties split); if no showdown player's cards are known the result is unknown (None). Used for the
+    per-hand net result, because the source `winnings` field is missing or zero in most HandHQ hands.
+    """
+    n = hand.n
+    alive = [j for j in range(n) if j not in folded]
+    out = [0.0] * n
+    if len(alive) == 1:
+        out[alive[0]] = res.pot
+        return out
+    if hand.variant != "NLHE" or len(board) < 5:
+        return None
+    known = [j for j in alive if j in hand.hole and len(hand.hole[j]) == 2]
+    if not known:
+        return None
+    from .evaluator import evaluate as _ev
+    vals = {j: int(_ev(np.array(hand.hole[j] + board[:5], dtype=np.int64))) for j in known}
+    best = max(vals.values())
+    win = [j for j, v in vals.items() if v == best]
+    for j in win:
+        out[j] = res.pot / len(win)
+    return out
 
 
 def replay(hand: HandRecord, strength: bool = True, strength_samples: int | None = None,
@@ -200,8 +229,19 @@ def replay(hand: HandRecord, strength: bool = True, strength_samples: int | None
                 last_aggr = i
         if stacks[i] <= EPS:
             allin.add(i)
+    # an uncalled bet (the last bet or raise nobody matched, or an all-in excess) goes back to its owner
+    if n >= 2:
+        order_c = sorted(range(n), key=lambda j: street_c[j], reverse=True)
+        top, second = order_c[0], order_c[1]
+        excess = street_c[top] - street_c[second]
+        if excess > EPS:
+            street_c[top] -= excess
+            total_c[top] -= excess
+            stacks[top] += excess
+            res.uncalled = (top, excess)
     res.pot = pot_prev + sum(street_c)
     res.contrib = total_c
+    res.collected = _settle(hand, res, folded, board)
     res.folded = folded
     remaining = [j for j in range(n) if j not in folded]
     res.showdown = remaining if len(remaining) >= 2 else []

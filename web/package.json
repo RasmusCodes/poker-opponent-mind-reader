@@ -1,0 +1,19 @@
+{
+  "name": "poker-opponent-mind-reader-web",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Research terminal for the poker opponent mind reader (React + TypeScript). The canonical build is scripts/build_web.py, which needs no Node; with Node the same sources type-check with `npm run typecheck`.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "plotly.js-cartesian-dist-min": "2.35.2"
+  },
+  "devDependencies": {
+    "typescript": "5.6.3",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1"
+  }
+}

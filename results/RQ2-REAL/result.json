@@ -4,10 +4,10 @@
  "title": "Does a hidden-state model predict real opponents better than static statistics?",
  "research_question": "RQ2",
  "data_kind": "historical-oos",
- "created": "2026-11-30T15:31:32+00:00",
+ "created": "2026-12-01T16:52:43+00:00",
  "package_version": "1.0.0",
  "model_version": "mindreader-models/1.0",
- "git_commit": "d8cd865",
+ "git_commit": "ab81fb0",
  "seeds": [
   20261129
  ],
@@ -47,7 +47,7 @@
   "test_log_loss_forgetting": 0.6330072638830473,
   "test_log_loss_logistic": 0.620867163148698,
   "H2_mean_diff": 0.010685077574096615,
-  "H2_p_holm": 0.0,
+  "H2_p_holm": 0.002,
   "test_decisions_warm": 634980,
   "test_decisions_cold": 294648
  },
@@ -57,7 +57,7 @@
   "hmm_states": "hmm_states.csv",
   "calibration": "calibration.csv"
  },
- "headline": "Selected HMM (hmm_K6_s50) vs static (static_k8): +0.0107 nats per decision on the test period (95% CI +0.0081 to +0.0135, Holm p = 0).",
+ "headline": "Selected HMM (hmm_K6_s50) vs static (static_k8): +0.0107 nats per decision on the test period (95% CI +0.0081 to +0.0135, Holm p = 0.002).",
  "verdict": "opposite direction",
  "notes": ""
 }

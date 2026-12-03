@@ -1,8 +1,10 @@
 import React from "react";
 import { Row, fmt, load, pct, signed } from "../data";
 import { KindBadge, Legend, Loading, Panel, Plot, Select, Table, TableView, Verdict, useData } from "../components/ui";
+import { betaInterval } from "../engine/beta";
 
 interface RealData {
+  player_profiles?: { player: string; stats: Record<string, Record<string, [number, number]>> }[];
   stabilisation: Row[]; cells: Row[]; reliability_curves: Row[]; model_scores: Row[]; comparisons: Row[]; hmm_states: Row[];
   calibration: Row[]; lambda_curve: Row[]; cold_scores: Row[]; hybrid: Row[]; tilt: Row[]; tilt_comparisons: Row[];
   records: Record<string, Row | null>; timelines?: { model: string; profiles: Row[]; timelines: { player: string; hands: number; t: number[]; post: number[][] }[] };
@@ -20,6 +22,37 @@ export function RealData() {
   const plu = useData<PluData>(() => load<PluData>("pluribus.json"));
   if (!data) return <Loading error={error} />;
   return <RealInner d={data} plu={plu.data} />;
+}
+
+function ProfileCard({ d, player }: { d: RealData; player: string | undefined }) {
+  const prof = d.player_profiles?.find((p) => p.player === player);
+  if (!prof) return null;
+  const rows = d.stabilisation.map((s) => {
+    const per = prof.stats[s.statistic] ?? {};
+    const k = Object.values(per).reduce((acc, v) => acc + v[0], 0);
+    const n = Object.values(per).reduce((acc, v) => acc + v[1], 0);
+    const prior = { a: s.prior_mean * s.n_star, b: (1 - s.prior_mean) * s.n_star };
+    const post = { a: prior.a + k, b: prior.b + n - k };
+    const [lo, hi] = betaInterval(post, 0.9);
+    return { statistic: STAT_LABEL[s.statistic] ?? s.statistic, k, n, raw: n ? k / n : null, mean: post.a / (post.a + post.b), lo, hi,
+      pool: s.prior_mean, weight: n / (n + s.n_star) };
+  });
+  return (
+    <Panel title={`Profile of the selected player (${prof.player.slice(0, 10)}…), all six days`} sub="Posterior mean and 90% interval with the pool's empirical-Bayes prior (strength n*); weight = share of the estimate that comes from the player's own data.">
+      <div className="grid g2">
+        <Plot height={300} deps={[player]} data={(c) => [
+          { type: "scatter", mode: "markers", name: "pool mean", y: rows.map((r) => r.statistic), x: rows.map((r) => r.pool), marker: { color: c.muted, symbol: "line-ns-open", size: 14, line: { width: 2 } }, hovertemplate: "pool %{x:.3f}<extra></extra>" },
+          { type: "scatter", mode: "markers", name: "player", y: rows.map((r) => r.statistic), x: rows.map((r) => r.mean),
+            error_x: { type: "data", symmetric: false, array: rows.map((r) => r.hi - r.mean), arrayminus: rows.map((r) => r.mean - r.lo), color: c.series[0], thickness: 1.5 },
+            marker: { color: c.series[0], size: 9 }, hovertemplate: "%{y}: %{x:.3f}<extra></extra>" },
+        ]} layout={() => ({ xaxis: { range: [0, 1], title: { text: "frequency" }, tickformat: ".0%" }, margin: { l: 190, r: 14, t: 6, b: 40 } })} />
+        <Table rows={rows} cols={[{ key: "statistic", label: "statistic" }, { key: "k", label: "yes", num: true, digits: 0 }, { key: "n", label: "opps", num: true, digits: 0 },
+          { key: "raw", label: "raw", num: true, render: (r) => pct(r.raw) }, { key: "mean", label: "posterior", num: true, render: (r) => pct(r.mean) },
+          { key: "ci", label: "90% interval", num: true, render: (r) => `${pct(r.lo)} – ${pct(r.hi)}` }, { key: "weight", label: "own weight", num: true, render: (r) => pct(r.weight, 0) }]} />
+      </div>
+      <Legend items={[["player (posterior, 90% interval)", "var(--s1)"], ["pool mean", "var(--muted)"]]} />
+    </Panel>
+  );
 }
 
 function RealInner({ d, plu }: { d: RealData; plu: PluData | null }) {
@@ -69,7 +102,7 @@ function RealInner({ d, plu }: { d: RealData; plu: PluData | null }) {
       <div className="grid g2" style={{ marginTop: 14 }}>
         <Panel title="RQ3 · how much memory?" sub="Static model with counts decaying by λ per hand: validation and test log-loss. λ = 1 is no forgetting.">
           <Plot height={260} deps={[d]} data={(c) => {
-            const rows = d.lambda_curve.map((r) => ({ ...r, lam: r.lambda === null || r.lambda === undefined ? 1 : r.lambda })).filter((r) => r.family === "forgetting" || r.model === sel.static);
+            const rows = d.lambda_curve.map((r): Row => ({ ...r, lam: r.lambda === null || r.lambda === undefined ? 1 : r.lambda })).filter((r) => r.family === "forgetting" || r.model === sel.static);
             rows.sort((a, b) => a.lam - b.lam);
             return [
               { type: "scatter", mode: "lines+markers", name: "validation", x: rows.map((r) => r.lam), y: rows.map((r) => r.val_log_loss), line: { color: c.series[0], width: 2 }, marker: { size: 8 } },
@@ -112,6 +145,10 @@ function RealInner({ d, plu }: { d: RealData; plu: PluData | null }) {
           </>) : <p className="ps">No timelines exported.</p>}
         </Panel>
       </div>
+
+      {d.player_profiles && d.player_profiles.length > 0 && tl && (
+        <ProfileCard d={d} player={tl.timelines[player]?.player} />
+      )}
 
       <h3>RQ1 · how many hands until a statistic means something?</h3>
       <div className="grid g2">

@@ -1,29 +1,64 @@
 # Poker Opponent Mind Reader
 
-Bayesian and hidden-Markov opponent modelling for poker: infer hidden, changing opponent tendencies from the actions
-they take in each situation, measure how much that helps predict their next action on real hand histories, and test
-whether exploiting the inferred tendencies earns more than a baseline strategy against simulated opponents.
+Bayesian and hidden-Markov opponent modelling for poker. Every opponent action is recorded together with its situation;
+Beta/Dirichlet posteriors, hierarchical priors and hidden Markov models infer what the opponent tends to do and whether
+that changes over time; the models are tested on 1.79 million real hands with a pre-registered chronological split,
+and their value is measured by exploiting simulated opponents whose hidden states are known.
 
-> **Status:** engine, importers, simulator and tests are in place; the analysis plan is fixed in
-> [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md), committed before any real-data test scoring. Results, tutorials
-> and the interactive terminal follow in later commits.
+**[Open the research terminal](https://rasmuscodes.github.io/apps/poker-mind-reader/)** · [Project page](https://rasmuscodes.github.io/projects/poker-mind-reader/) ·
+[Tutorials](tutorials/README.md) · [Findings](docs/RESEARCH.md) · [Pre-registration](docs/PREREGISTRATION.md)
 
-## What is here
+## What the data said
+
+| Question | Answer | Evidence |
+|---|---|---|
+| RQ1 How many observations identify a tendency? | The pool's empirical-Bayes prior strength n* = a + b predicts split-half reliability n/(n + n*): within ±0.10 in 92% of cells. n* ranges from 9.5 opportunities (VPIP) to 47 (3-bet). With known style tables, a simulated opponent's style is identified with 95% probability after a median of 39 hands. | RQ1-REAL (pre-registered H1: supported), RQ1-SYN |
+| RQ2 When does an HMM beat static statistics? | In simulation, in all 18 cells tested, largely because simulated opponents are a few discrete styles. On real players it did **not**: per-player hierarchical statistics beat the shared-state HMM by 0.011 nats per decision on the test days. Exploratory: states that *tilt each player's own statistics* beat the static model by 0.003. | RQ2-REAL (H2: opposite direction), RQ2-SYN, EXP-HYBRID |
+| RQ3 How fast should a model adapt? | In simulation the best memory tracks the regime length (λ from 0.80 to 0.995) and the HMM beats any fixed memory. On real players over six days any forgetting hurt (best λ = 0.998 still lost 0.014 nats). | RQ3-REAL (H3: opposite direction), RQ3-SYN |
+| RQ4 How to avoid over-fitting small samples? | Shrink to the pool: for new players hierarchical estimates beat raw HUD frequencies by 0.042 nats and finest-situation frequencies by 0.090. Choose model size on held-out data: training likelihood rewards every extra state. | RQ4-REAL (H4: supported), RQ4-SYN, PLU-SHOWDOWN |
+| RQ5 Does exploitation earn more in simulation? | Usually, but less reliably than hoped: the static and HMM exploiters each beat the baseline with 95% confidence against 5 of 11 opponent profiles (pre-registered bar: most), and the HMM exploiter never beat the static one. | RQ5-SYN (H5a, H5b: not supported) |
+
+Every number comes from a record in [`results/`](results) (JSON + CSV with timestamps, git commit, seeds, config and data
+provenance). Failed hypotheses and the deviations from the pre-registration are listed in [docs/RESEARCH.md](docs/RESEARCH.md).
+
+## What is in the repository
 
 | Path | What it is |
 |---|---|
-| `src/mindreader/bayes` | Beta-Binomial and Dirichlet-Multinomial models, special functions written out (digamma, incomplete beta, Beta quantile), empirical-Bayes priors (Minka fixed point), hierarchical smoothing over a tree of situations |
-| `src/mindreader/hmm` | Forward/backward (scaled and log-space), Viterbi, Baum-Welch, a batched forward-backward, and the contextual HMM whose emissions depend on the situation |
-| `src/mindreader/poker` | Cards, a vectorised NumPy evaluator (5-7 cards, Omaha), situation encoding, a replay engine, importers for PHH, PokerStars text and `pe-hh/1` JSON |
-| `src/mindreader/sim` | Eight behavioural states, latent-state opponents (Markov switching, tilt, adaptation), a heads-up table with real cards |
-| `src/mindreader/models` | Predictive opponent models scored decision by decision |
-| `src/mindreader/decision` | Baseline and exploitative decision rules, an analytic river game |
+| `src/mindreader/bayes` | Beta-Binomial and Dirichlet-Multinomial models; digamma, incomplete beta and Beta quantile written out; Minka's fixed point; empirical Bayes; smoothing over a tree of situations; the per-player model with forgetting |
+| `src/mindreader/hmm` | forward/backward (scaled, log-space, batched), Viterbi, Baum-Welch, and the contextual HMM: hand-level hidden states with situation-conditioned emissions and showdown evidence |
+| `src/mindreader/poker` | cards, a vectorised NumPy evaluator (5-7 cards, Omaha), the situation encoding, a replay engine that rebuilds pots and contexts, importers for PHH, PokerStars text and poker-ecosystem's `pe-hh/1` |
+| `src/mindreader/sim` | eight behavioural states, latent-state opponents (Markov switching, tilt, adaptation), a heads-up table with real cards, per-state hand libraries |
+| `src/mindreader/models`, `decision` | predictive models scored decision by decision; baseline and exploit agents; the river bluff-catcher game |
+| `src/mindreader/experiments` | the studies; `registry.py` writes the result records |
+| `tutorials/` | nine derivation-first tutorials with figures of intermediate calculations |
+| `web/` | the React + TypeScript research terminal and its TypeScript engine port, checked against Python by 17 parity tests |
+| `docs/` | [pre-registration](docs/PREREGISTRATION.md), [findings](docs/RESEARCH.md), [data](docs/DATA.md), [architecture](docs/ARCHITECTURE.md), [APIs](docs/API.md), [schemas](docs/SCHEMAS.md), [limitations](docs/LIMITATIONS.md) |
 
 ## Quick start
 
 ```sh
-python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-pytest -m "not slow"
+python -m venv .venv
+.venv/bin/pip install -r requirements-full.txt && .venv/bin/pip install --no-deps -e .
+pytest -m "not slow"                          # 58 tests (one more, all 2.6M five-card hands, with -m slow)
+mindreader simulate --profile tilter --hands 500 --out hands.jsonl
+mindreader analyze path/to/hands.txt --player someone
+python scripts/build_web.py --test            # type-check + parity tests + build web/dist (no Node needed)
+mindreader serve                              # local API and terminal at http://127.0.0.1:8893
 ```
 
-MIT licence.
+Reproducing the studies needs the real data (see [docs/DATA.md](docs/DATA.md)), then `python scripts/reproduce.py`
+(about three hours on a laptop; every step is seeded, and a full re-run reproduced every number).
+
+## How it relates to my other poker work
+
+[poker-ecosystem](https://github.com/RasmusCodes/poker-ecosystem) has exact evaluators, CFR solvers and a static
+hierarchical Beta-Binomial opponent model validated on stationary bots. This project asks what that kind of model
+misses: situations (a raise is not a raise), change over time (hidden states, forgetting), real players rather than
+bots, and what the difference is worth. It reads and writes poker-ecosystem's `pe-hh/1` hand format.
+
+## Data and licences
+
+Real hands: [uoftcprg/phh-dataset](https://github.com/uoftcprg/phh-dataset) (MIT): HandHQ anonymised PokerStars
+hands and the Pluribus hands. Raw data are not redistributed here; the replay sample in `web/public/data/replay.json`
+includes 40 Pluribus hands. Code: MIT, see [LICENSE](LICENSE). This is poker research, not an investment signal.

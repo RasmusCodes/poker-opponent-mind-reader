@@ -1,0 +1,57 @@
+{
+ "schema": "mindreader-results/1",
+ "experiment_id": "RQ4-REAL",
+ "title": "Avoiding over-fitting on small samples: new players and model size",
+ "research_question": "RQ4",
+ "data_kind": "historical-oos",
+ "created": "2026-12-01T16:52:44+00:00",
+ "package_version": "1.0.0",
+ "model_version": "mindreader-models/1.0",
+ "git_commit": "ab81fb0",
+ "seeds": [
+  20261129
+ ],
+ "config": {
+  "cohorts": {
+   "warm": 300,
+   "cold": 300,
+   "hmm_train": 600
+  },
+  "periods": {
+   "train": "2009-07-01..03",
+   "validation": "2009-07-04",
+   "test": "2009-07-05..06"
+  },
+  "selected": {
+   "static": "static_k8",
+   "forgetting": "forgetting_l0.998",
+   "mixture": "mixture_K6",
+   "hmm": "hmm_K6_s50"
+  },
+  "quick": false
+ },
+ "data_provenance": {
+  "dataset": "phh-dataset/handhq",
+  "upstream": "https://github.com/uoftcprg/phh-dataset",
+  "upstream_commit": "e47fbd5816372360bade4de5d712346fe1bb70f6",
+  "licence": "MIT (phh-dataset)",
+  "filter": "6-max tables only",
+  "hands_kept": 1790777,
+  "built": "2026-11-27T15:01:18"
+ },
+ "metrics": {
+  "cold_static": 0.746564853209876,
+  "cold_frequency": 0.788432604711256,
+  "cold_leaf_frequency": 0.8367482584106667,
+  "cold_population": 0.7913981705549091,
+  "H4a_p_holm": 0.002,
+  "H4b_p_holm": 0.002
+ },
+ "tables": {
+  "cold_scores": "cold_scores.csv",
+  "hmm_size": "hmm_size.csv"
+ },
+ "headline": "New players (no history): static hierarchical vs raw HUD frequencies -0.0419 and vs finest-situation frequencies -0.0902 nats per decision.",
+ "verdict": "supported",
+ "notes": ""
+}

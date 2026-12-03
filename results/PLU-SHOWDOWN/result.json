@@ -4,10 +4,10 @@
  "title": "What showdowns hide: bluff shares with full information (Pluribus hands)",
  "research_question": "RQ1/RQ4",
  "data_kind": "historical",
- "created": "2026-12-01T01:09:07+00:00",
+ "created": "2026-12-01T15:24:26+00:00",
  "package_version": "1.0.0",
  "model_version": "mindreader-models/1.0",
- "git_commit": "d8cd865",
+ "git_commit": "ab81fb0",
  "seeds": [
   20261202
  ],

@@ -4,10 +4,10 @@
  "title": "How many hands identify a behavioural state? (known-truth simulation)",
  "research_question": "RQ1",
  "data_kind": "synthetic",
- "created": "2026-11-30T14:41:35+00:00",
+ "created": "2026-12-01T14:40:18+00:00",
  "package_version": "1.0.0",
  "model_version": "mindreader-models/1.0",
- "git_commit": "d8cd865",
+ "git_commit": "ab81fb0",
  "seeds": [
   20261130
  ],

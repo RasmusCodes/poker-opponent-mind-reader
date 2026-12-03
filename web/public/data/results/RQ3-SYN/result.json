@@ -1,0 +1,43 @@
+{
+ "schema": "mindreader-results/1",
+ "experiment_id": "RQ3-SYN",
+ "title": "How quickly should the model adapt? (forgetting factor vs regime length)",
+ "research_question": "RQ3",
+ "data_kind": "synthetic",
+ "created": "2026-12-01T14:51:33+00:00",
+ "package_version": "1.0.0",
+ "model_version": "mindreader-models/1.0",
+ "git_commit": "ab81fb0",
+ "seeds": [
+  20261130
+ ],
+ "config": {
+  "states": "tight/loose",
+  "opponents": "18 train, 18 test, 800 hands"
+ },
+ "data_provenance": {
+  "dataset": "synthetic hand libraries (card-level heads-up table)",
+  "library_seed": 20261130,
+  "hands_per_state": {
+   "tight": 3395,
+   "loose": 3380,
+   "aggressive": 3377,
+   "passive": 3379,
+   "bluff_heavy": 3410,
+   "value_heavy": 3409,
+   "exploitative": 3377,
+   "unpredictable": 3370
+  },
+  "context_cells": 561
+ },
+ "metrics": {
+  "rows": 7
+ },
+ "tables": {
+  "best_lambda": "best_lambda.csv",
+  "lambda_curves": "lambda_curves.csv"
+ },
+ "headline": "The best forgetting factor tracks the regime length (shorter regimes, shorter memory); the HMM, which knows switches are rare, matches or beats the best fixed memory at every length.",
+ "verdict": null,
+ "notes": ""
+}

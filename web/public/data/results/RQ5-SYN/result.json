@@ -1,0 +1,81 @@
+{
+ "schema": "mindreader-results/1",
+ "experiment_id": "RQ5-SYN",
+ "title": "Do exploitative adjustments earn more than a baseline against simulated opponents?",
+ "research_question": "RQ5",
+ "data_kind": "synthetic",
+ "created": "2026-12-01T15:23:51+00:00",
+ "package_version": "1.0.0",
+ "model_version": "mindreader-models/1.0",
+ "git_commit": "ab81fb0",
+ "seeds": {
+  "evaluation_base": 20261201,
+  "library": 20261130
+ },
+ "config": {
+  "heroes": [
+   "baseline",
+   "exploit_population",
+   "exploit_static",
+   "exploit_hmm",
+   "exploit_oracle"
+  ],
+  "profiles": [
+   "stationary_tight",
+   "stationary_loose",
+   "stationary_passive",
+   "stationary_aggressive",
+   "stationary_bluff_heavy",
+   "stationary_value_heavy",
+   "slow_switcher",
+   "fast_switcher",
+   "bluff_value_switcher",
+   "tilter",
+   "exploiter"
+  ],
+  "training_population": 120,
+  "training_hands": 800,
+  "hmm": "K=6, sticky 30, trained on the training population",
+  "bet_menu": "1/3 and 3/4 pot, raise 3x",
+  "rake": "none"
+ },
+ "data_provenance": {
+  "dataset": "synthetic hand libraries (card-level heads-up table)",
+  "library_seed": 20261130,
+  "hands_per_state": {
+   "tight": 3395,
+   "loose": 3380,
+   "aggressive": 3377,
+   "passive": 3379,
+   "bluff_heavy": 3410,
+   "value_heavy": 3409,
+   "exploitative": 3377,
+   "unpredictable": 3370
+  },
+  "context_cells": 561
+ },
+ "metrics": {
+  "profiles": 11,
+  "seeds": 8,
+  "hands_per_match": 3000,
+  "pooled_static_minus_baseline": 14.437085262345676,
+  "pooled_hmm_minus_baseline": 12.316247544893372,
+  "pooled_oracle_minus_baseline": 10.22373211279461,
+  "pooled_hmm_minus_static": -2.120837717452302,
+  "static_beats_baseline_profiles": 5,
+  "hmm_beats_baseline_profiles": 5,
+  "hmm_beats_static_switching_profiles": 0,
+  "hmm_beats_static_stationary_profiles": 0,
+  "H5a_supported": false,
+  "H5b_supported": false
+ },
+ "tables": {
+  "bb100": "bb100.csv",
+  "paired_differences": "paired_differences.csv",
+  "trained_hmm_states": "trained_hmm_states.csv",
+  "raw_matches": "raw_matches.csv"
+ },
+ "headline": "Exploit-static beat the baseline against 5 of 11 opponent profiles and exploit-HMM against 5 (95% CI above zero); the HMM beat the static exploiter on 0 of 4 switching profiles and 0 of 7 others.",
+ "verdict": "H5a not supported; H5b not supported",
+ "notes": ""
+}

@@ -4,10 +4,10 @@
  "title": "How quickly should the model adapt? (forgetting factor vs regime length)",
  "research_question": "RQ3",
  "data_kind": "synthetic",
- "created": "2026-12-01T06:02:57+00:00",
+ "created": "2026-12-01T14:51:33+00:00",
  "package_version": "1.0.0",
  "model_version": "mindreader-models/1.0",
- "git_commit": "d8cd865",
+ "git_commit": "ab81fb0",
  "seeds": [
   20261130
  ],

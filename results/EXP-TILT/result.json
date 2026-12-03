@@ -4,10 +4,10 @@
  "title": "Exploratory: do players play more aggressively after a big loss?",
  "research_question": "RQ3",
  "data_kind": "historical",
- "created": "2026-12-01T06:18:53+00:00",
+ "created": "2026-12-03T05:58:03+00:00",
  "package_version": "1.0.0",
  "model_version": "mindreader-models/1.0",
- "git_commit": "d8cd865",
+ "git_commit": "ab81fb0",
  "seeds": [
   20261129
  ],
@@ -24,19 +24,19 @@
   "licence": "MIT (phh-dataset)",
   "filter": "6-max tables only",
   "hands_kept": 1790777,
-  "built": "2026-11-27T15:01:18"
+  "built": "2026-12-02T09:25:48"
  },
  "metrics": {
-  "loss_minus_neutral": -0.011609037385631887,
-  "ci_lo": -0.01581959246214422,
-  "ci_hi": -0.007743438242383302,
-  "win_minus_neutral": -0.04637896659104701
+  "loss_minus_neutral": -0.00831476178057881,
+  "ci_lo": -0.014944799513610734,
+  "ci_hi": -0.0018986059866799455,
+  "win_minus_neutral": -0.014092792254982856
  },
  "tables": {
   "residual_aggression": "residual_aggression.csv",
   "comparisons": "comparisons.csv"
  },
- "headline": "Exploratory: in the hand after losing at least 20 big blinds, players bet or raise -0.012 more often than the static model predicts, relative to neutral hands (95% CI -0.016 to -0.008).",
+ "headline": "Exploratory: relative to hands after a neutral result, players bet or raise 0.8 percentage points less often than their own statistics predict after losing at least 20 big blinds (95% CI -1.5 to -0.2), and 1.4 points less after winning as much: no sign of loss-specific tilt towards aggression.",
  "verdict": "exploratory",
  "notes": ""
 }

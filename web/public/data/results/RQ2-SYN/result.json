@@ -1,0 +1,61 @@
+{
+ "schema": "mindreader-results/1",
+ "experiment_id": "RQ2-SYN",
+ "title": "When does a hidden-Markov model beat static statistics? (phase diagram)",
+ "research_question": "RQ2",
+ "data_kind": "synthetic",
+ "created": "2026-12-01T14:47:02+00:00",
+ "package_version": "1.0.0",
+ "model_version": "mindreader-models/1.0",
+ "git_commit": "ab81fb0",
+ "seeds": [
+  20261130
+ ],
+ "config": {
+  "opponents": "48 per cell: 24 train, 6 validation (\u03bb), 18 test",
+  "hands": 800,
+  "hmm": "K=2, sticky 30",
+  "pairs": {
+   "close": [
+    "bluff_heavy",
+    "value_heavy"
+   ],
+   "medium": [
+    "loose",
+    "bluff_heavy"
+   ],
+   "far": [
+    "passive",
+    "unpredictable"
+   ]
+  }
+ },
+ "data_provenance": {
+  "dataset": "synthetic hand libraries (card-level heads-up table)",
+  "library_seed": 20261130,
+  "hands_per_state": {
+   "tight": 3395,
+   "loose": 3380,
+   "aggressive": 3377,
+   "passive": 3379,
+   "bluff_heavy": 3410,
+   "value_heavy": 3409,
+   "exploitative": 3377,
+   "unpredictable": 3370
+  },
+  "context_cells": 561
+ },
+ "metrics": {
+  "cells": 18,
+  "cells_hmm_significantly_better": 18,
+  "cells_hmm_significantly_worse": 0,
+  "largest_gain": -0.05258776755789527,
+  "mean_gain_without_switching": -0.02980914733489882
+ },
+ "tables": {
+  "phase_diagram": "phase_diagram.csv"
+ },
+ "headline": "The HMM beat static statistics (95% CI below zero) in 18 of 18 cells, by 0.011 to 0.053 nats per decision (largest: far pair, regimes of 1000.0 hands). It also won without any switching (0.030 on average), because simulated opponents come from a few discrete styles that a 2-state model pools.",
+ "verdict": null,
+ "notes": ""
+}
