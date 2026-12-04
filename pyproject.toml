@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "poker-opponent-mind-reader"
 version = "1.0.0"
 description = "Bayesian and hidden-Markov opponent modelling for poker: conjugate updates, hierarchical priors, HMMs with situation-conditioned emissions, and exploitative decisions tested against simulated and real hand histories."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "RasmusCodes" }]
 requires-python = ">=3.10"
 dependencies = [

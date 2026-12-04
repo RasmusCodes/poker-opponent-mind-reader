@@ -103,7 +103,7 @@ def export_meta() -> None:
                                            "created", "git_commit", "metrics", "tables", "config", "seeds",
                                            "data_provenance", "notes")})
     prov = {}
-    for src in ("handhq", "pluribus"):
+    for src in ("handhq", "handhq50", "pluribus"):
         p = ROOT / "data" / "processed" / src / "manifest.json"
         if p.exists():
             m = json.loads(p.read_text(encoding="utf-8"))
@@ -194,7 +194,8 @@ def export_results() -> None:
         "lambda_curve": read_table("RQ3-REAL", "lambda_curve"), "cold_scores": read_table("RQ4-REAL", "cold_scores"),
         "hybrid": read_table("EXP-HYBRID", "rho_grid"), "tilt": read_table("EXP-TILT", "residual_aggression"),
         "tilt_comparisons": read_table("EXP-TILT", "comparisons"),
-        "records": {k: read_result(k) for k in ("RQ1-REAL", "RQ2-REAL", "RQ3-REAL", "RQ4-REAL", "EXP-HYBRID", "EXP-TILT")},
+        "records": {k: read_result(k) for k in ("RQ1-REAL", "RQ2-REAL", "RQ3-REAL", "RQ4-REAL", "EXP-HYBRID", "EXP-TILT",
+                                                 "REP-HYBRID-50NL")},
     }
     tl = RESULTS / "RQ2-REAL" / "timelines.json"
     if tl.exists():

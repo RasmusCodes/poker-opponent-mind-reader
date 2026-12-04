@@ -18,9 +18,9 @@ from ..bayes.hierarchical import smooth_tree
 from ..datasets.handhq import DAY, PERIODS, HandHQ
 from ..hmm.contextual import ContextualHMM
 from ..models.dataset import group_of
-from ..models.evaluation import cluster_bootstrap_diff, decision_logloss
+from ..models.evaluation import cluster_bootstrap_diff, cluster_robustness, decision_logloss
 from ..models.predictive import StaticModel, renormalise
-from .exploratory_real import hybrid_filter
+from .exploratory_real import decompose_hybrid, hybrid_filter
 from .registry import RESULTS, write_result
 
 SEED = 20261204
@@ -129,6 +129,17 @@ def run(processed: str = "data/processed", source: str = "handhq50") -> dict:
     hq25.con.executemany("INSERT INTO w VALUES (?)", [(p,) for p in warm])
     overlap = hq25.con.execute("SELECT COUNT(DISTINCT player) FROM d WHERE player IN (SELECT player FROM w)").fetchone()[0]
     log(f"H6: hybrid - static = {primary['mean_diff']:+.5f} [{primary['ci95'][0]:+.5f}, {primary['ci95'][1]:+.5f}] -> {verdict}")
+
+    # ---- post-hoc checks, added after the H6 result was known (151a1c1 is the script as first run); they do not
+    # ---- enter the pre-registered decision above
+    robust = cluster_robustness(lls[RHO][test], ll_static[test], cl)
+    log(f"post-hoc: {robust['players_a_better']} of {robust['players']} players better with the hybrid (sign test p "
+        f"{robust['sign_test_p']:.2g}); leaving one player out: {robust['leave_one_out_min']:+.5f} to "
+        f"{robust['leave_one_out_max']:+.5f}")
+    log("post-hoc decomposition:")
+    decomp = decompose_hybrid(ds, test, p_static, p_pop, hmm, RHO, ll_static, SEED)
+    dv = {r["variant"]: r for r in decomp}
+
     rec = write_result(
         "REP-HYBRID-50NL", "Confirmatory replication of the hybrid model on an untouched stake ($0.25/$0.50)", "RQ2",
         "historical-oos",
@@ -137,13 +148,20 @@ def run(processed: str = "data/processed", source: str = "handhq50") -> dict:
          "test_log_loss_hybrid": float(lls[RHO][test].mean()), "test_log_loss_hmm": float(ll_hmm[test].mean()),
          "test_log_loss_transfer": float(ll_transfer[test].mean()), "validation_selected_rho": best_rho,
          "warm_players": int(len(warm)), "eligible_players": int(len(warm_pool)), "test_decisions": int(test.sum()),
-         "warm_players_also_at_25nl": int(overlap), "H6_supported": supported},
+         "warm_players_also_at_25nl": int(overlap), "H6_supported": supported,
+         "posthoc_players_better": robust["players_a_better"], "posthoc_sign_test_p": robust["sign_test_p"],
+         "posthoc_leave_one_out_min": robust["leave_one_out_min"], "posthoc_leave_one_out_max": robust["leave_one_out_max"],
+         **{f"posthoc_{k}_minus_static": v["mean_diff"] for k, v in dv.items()}},
         tables={"rho_grid": grid, "comparisons": [{"comparison": "H6_hybrid_rho0.5_vs_static", **primary, "verdict": verdict},
                                                   *[{"comparison": k, **v} for k, v in secondary.items()]],
-                "hmm_states": h.state_profiles()},
+                "hmm_states": h.state_profiles(),
+                "posthoc_per_player": sorted(robust["per_player"], key=lambda r: r["mean_diff"]),
+                "posthoc_decomposition": decomp},
         config={"pre_registration": "docs/PREREGISTRATION_HYBRID.md", "stake": "PokerStars $0.25/$0.50 6-max, 1-6 July 2009",
                 "static": "kappa 8", "hmm": "K=6, sticky 50, 40 iterations, 2 restarts, tol 2e-6, refitted on this stake",
                 "rho": RHO, "transfer_cells_mapped_exactly": tr_tab["mapped_exact"]},
+        notes=("posthoc_* metrics and tables were added after the H6 result was known and are not part of the "
+               "pre-registered decision; the script as first run is commit 151a1c1."),
         seeds=[SEED], data_provenance=hq.provenance(), oos=True,
         headline=(f"Replication on an untouched stake: the hybrid (rho 0.5, fixed in advance) vs the static model, "
                   f"{primary['mean_diff']:+.4f} nats per decision on {int(test.sum()):,} test decisions (95% CI "

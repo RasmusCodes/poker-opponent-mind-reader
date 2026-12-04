@@ -7,10 +7,12 @@ accuracy are reported alongside. Differences between models are tested with a cl
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
-__all__ = ["decision_logloss", "summarise", "cluster_bootstrap_diff", "kl_to_truth", "calibration_table",
-           "holm"]
+__all__ = ["decision_logloss", "summarise", "cluster_bootstrap_diff", "cluster_robustness", "kl_to_truth",
+           "calibration_table", "holm"]
 
 
 def decision_logloss(pred: np.ndarray, action: np.ndarray) -> np.ndarray:
@@ -59,6 +61,31 @@ def cluster_bootstrap_diff(loss_a: np.ndarray, loss_b: np.ndarray, clusters: np.
     p = max(2 * min((boot <= 0).mean(), (boot >= 0).mean()), 1.0 / n_boot)
     return {"mean_diff": mean, "ci95": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))],
             "p_value": float(min(1.0, p)), "p_floor": 1.0 / n_boot, "players": int(G), "decisions": int(len(diff))}
+
+
+def cluster_robustness(loss_a: np.ndarray, loss_b: np.ndarray, clusters: np.ndarray) -> dict:
+    """Is a pooled difference carried by a few players? Complements the cluster bootstrap when players are few.
+
+    Per-player mean of (loss_a − loss_b); how many players favour a (mean < 0); an exact two-sided sign test of
+    "a player is as likely to favour a as b" (players with a mean of exactly 0 are dropped); and the range of the
+    decision-weighted mean difference when each player is left out in turn.
+    """
+    diff = np.asarray(loss_a, dtype=float) - np.asarray(loss_b, dtype=float)
+    uniq, inv = np.unique(clusters, return_inverse=True)
+    s = np.bincount(inv, weights=diff)
+    n = np.bincount(inv).astype(float)
+    per = s / n
+    G = len(uniq)
+    k = int((per < 0).sum())
+    m = G - int((per == 0).sum())
+    tail = min(k, m - k)
+    p_sign = min(1.0, 2.0 * sum(math.comb(m, i) for i in range(tail + 1)) / 2.0 ** m) if m else 1.0
+    loo = (s.sum() - s) / (n.sum() - n) if G > 1 else np.array([np.nan])
+    return {"players": int(G), "players_a_better": k, "sign_test_p": float(p_sign),
+            "median_player_diff": float(np.median(per)), "unweighted_mean_player_diff": float(per.mean()),
+            "leave_one_out_min": float(np.min(loo)), "leave_one_out_max": float(np.max(loo)),
+            "per_player": [{"player": str(u), "decisions": int(c), "mean_diff": float(v)}
+                           for u, c, v in zip(uniq, n, per)]}
 
 
 def calibration_table(pred: np.ndarray, action: np.ndarray, bins: int = 10) -> list[dict]:

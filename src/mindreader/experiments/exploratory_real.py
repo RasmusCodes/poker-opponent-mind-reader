@@ -31,7 +31,10 @@ def _load_hmm(tree):
     return {k: np.asarray(d[k]) for k in ("pi", "A", "theta", "theta_pop")}
 
 
-def hybrid_filter(ds, p_static, p_pop, hmm, rho: float):
+def hybrid_filter(ds, p_static, p_pop, hmm, rho: float, within_hand: bool = True):
+    """Online predictions of the hybrid. The state belief starts at pi for each player, is updated after every
+    decision and moves through A between hands. within_hand=False freezes the belief during a hand, so a decision is
+    predicted from earlier hands only (the hand's decisions still update the belief once the hand is over)."""
     theta, A, pi = hmm["theta"], hmm["A"], hmm["pi"]
     step_of, step_player, _, bounds = ds.steps()
     change = np.ones(len(ds), dtype=bool)
@@ -48,11 +51,38 @@ def hybrid_filter(ds, p_static, p_pop, hmm, rho: float):
                                  where=p_pop[d][None, :] > 0) ** rho
                 E = p_static[d][None, :] * tilt * lm[d][None, :]
                 E = E / E.sum(axis=1, keepdims=True)
-                pred[d] = post @ E
+                pred[d] = (post if within_hand else belief) @ E
                 post = post * E[:, ds.action[d]]
                 post = post / post.sum()
             belief = post @ A
     return pred
+
+
+def hybrid_variants(hmm: dict) -> dict:
+    """Where the hybrid's information comes from (added after the H6 replication result was known):
+
+    switching          the fitted transition matrix, belief updated after every decision (the model as tested);
+    fixed_type         A = I: one state per player for the whole history, i.e. a mixture over player types;
+    within_hand_only   every hand restarts from pi: only earlier decisions of the same hand inform the state;
+    across_hands_only  belief frozen during a hand: only the player's earlier hands inform the state.
+    """
+    K = len(hmm["pi"])
+    return {"switching": (hmm, True),
+            "fixed_type": ({**hmm, "A": np.eye(K)}, True),
+            "within_hand_only": ({**hmm, "A": np.tile(hmm["pi"], (K, 1))}, True),
+            "across_hands_only": (hmm, False)}
+
+
+def decompose_hybrid(ds, mask, p_static, p_pop, hmm, rho, ll_static, seed) -> list[dict]:
+    """Test log-loss of each hybrid variant and its difference from the static model (cluster bootstrap)."""
+    rows = []
+    for name, (h, within) in hybrid_variants(hmm).items():
+        ll = decision_logloss(hybrid_filter(ds, p_static, p_pop, h, rho, within_hand=within), ds.action)
+        c = cluster_bootstrap_diff(ll[mask], ll_static[mask], ds.player[mask], n_boot=2000, seed=seed)
+        rows.append({"variant": name, "test_log_loss": float(ll[mask].mean()), **c})
+        log(f"  {name}: test {rows[-1]['test_log_loss']:.5f}, minus static {c['mean_diff']:+.5f} "
+            f"[{c['ci95'][0]:+.5f}, {c['ci95'][1]:+.5f}]")
+    return rows
 
 
 def run(processed: str = "data/processed", parts=("hybrid", "tilt")) -> None:
@@ -81,20 +111,25 @@ def run(processed: str = "data/processed", parts=("hybrid", "tilt")) -> None:
         preds[rho] = ll
         log(f"hybrid rho={rho}: val {rows[-1]['val_log_loss']:.5f} test {rows[-1]['test_log_loss']:.5f}")
     if "hybrid" in parts:
-        _write_hybrid(hq, ds, rows, preds, test)
+        best = min(rows, key=lambda r: r["val_log_loss"])["rho"]
+        log("decomposition (added after the H6 replication result was known):")
+        decomp = decompose_hybrid(ds, test, p_static, p_pop, hmm, best, decision_logloss(p_static, ds.action), SEED)
+        _write_hybrid(hq, ds, rows, preds, test, decomp)
     if "tilt" in parts:
         _tilt(hq, ds, df, p_static, rng)
     log(f"exploratory done in {time.time() - t0:.0f}s")
 
 
-def _write_hybrid(hq, ds, rows, preds, test) -> None:
+def _write_hybrid(hq, ds, rows, preds, test, decomp) -> None:
     best = min(rows, key=lambda r: r["val_log_loss"])["rho"]
     comp = cluster_bootstrap_diff(preds[best][test], preds[0.0][test], ds.player[test], seed=SEED)
     write_result("EXP-HYBRID", "Exploratory: hidden states on top of each player's own statistics", "RQ2", "historical-oos",
                  {"best_rho": best, "hybrid_minus_static": comp["mean_diff"], "ci_lo": comp["ci95"][0],
                   "ci_hi": comp["ci95"][1], "p_value": comp["p_value"]},
-                 tables={"rho_grid": rows}, seeds=[SEED], data_provenance=hq.provenance(), oos=True,
-                 config={"pre_registered": False, "hmm": "RQ2-REAL hmm_model.json (K=6, sticky 50)", "static": "kappa 8"},
+                 tables={"rho_grid": rows, "decomposition": decomp}, seeds=[SEED], data_provenance=hq.provenance(),
+                 oos=True,
+                 config={"pre_registered": False, "hmm": "RQ2-REAL hmm_model.json (K=6, sticky 50)", "static": "kappa 8",
+                         "decomposition": "variants of hybrid_variants(); added after the H6 replication result was known"},
                  headline=(f"Exploratory: letting the 6 hidden states tilt each player's own statistics (rho = {best} chosen on "
                            f"validation) changes test log-loss by {comp['mean_diff']:+.4f} nats per decision "
                            f"(95% CI {comp['ci95'][0]:+.4f} to {comp['ci95'][1]:+.4f})."),
