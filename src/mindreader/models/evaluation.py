@@ -11,8 +11,8 @@ import math
 
 import numpy as np
 
-__all__ = ["decision_logloss", "summarise", "cluster_bootstrap_diff", "cluster_robustness", "kl_to_truth",
-           "calibration_table", "holm"]
+__all__ = ["decision_logloss", "summarise", "cluster_bootstrap_diff", "cluster_bootstrap_ratio", "cluster_robustness",
+           "kl_to_truth", "calibration_table", "holm"]
 
 
 def decision_logloss(pred: np.ndarray, action: np.ndarray) -> np.ndarray:
@@ -61,6 +61,32 @@ def cluster_bootstrap_diff(loss_a: np.ndarray, loss_b: np.ndarray, clusters: np.
     p = max(2 * min((boot <= 0).mean(), (boot >= 0).mean()), 1.0 / n_boot)
     return {"mean_diff": mean, "ci95": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))],
             "p_value": float(min(1.0, p)), "p_floor": 1.0 / n_boot, "players": int(G), "decisions": int(len(diff))}
+
+
+def cluster_bootstrap_ratio(num: np.ndarray, den: np.ndarray, clusters: np.ndarray, n_boot: int = 2000,
+                            seed: int = 0) -> dict:
+    """Ratio of two decision-weighted means, sum(num) / sum(den), with a 95% cluster-bootstrap interval.
+
+    Used for "what share of a model's gain does a restricted version keep": num and den are per-decision gains over a
+    common reference (loss of the reference minus loss of each model). Resamples whole players exactly as
+    cluster_bootstrap_diff does for the same clusters and seed, so the two give intervals from the same resamples.
+    The ratio is only meaningful while the denominator stays positive: den_nonpositive_share reports how many
+    resamples it did not.
+    """
+    uniq, inv = np.unique(clusters, return_inverse=True)
+    sn = np.bincount(inv, weights=np.asarray(num, dtype=float))
+    sd = np.bincount(inv, weights=np.asarray(den, dtype=float))
+    rng = np.random.default_rng(seed)
+    G = len(uniq)
+    picks = rng.integers(0, G, size=(n_boot, G))
+    bn, bd = sn[picks].sum(axis=1), sd[picks].sum(axis=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        boot = bn / bd
+    boot = boot[np.isfinite(boot)]
+    total = sd.sum()
+    return {"ratio": float(sn.sum() / total) if total != 0 else float("nan"),
+            "ci95": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))] if len(boot) else [float("nan")] * 2,
+            "den_nonpositive_share": float((bd <= 0).mean()), "players": int(G), "decisions": int(len(inv))}
 
 
 def cluster_robustness(loss_a: np.ndarray, loss_b: np.ndarray, clusters: np.ndarray) -> dict:
