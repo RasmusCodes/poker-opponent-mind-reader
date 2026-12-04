@@ -56,6 +56,17 @@ def read_result(exp_id: str) -> dict | None:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
+def _hybrid_decomposition() -> list[dict]:
+    """Post-hoc decomposition of the hybrid at both stakes, one row per variant (difference from static, 95% CI)."""
+    rows: dict[str, dict] = {}
+    for exp, table, stake in (("EXP-HYBRID", "decomposition", "nl25"), ("REP-HYBRID-50NL", "posthoc_decomposition", "nl50")):
+        for r in read_table(exp, table):
+            ci = json.loads(r["ci95"]) if isinstance(r["ci95"], str) else r["ci95"]
+            rows.setdefault(r["variant"], {"variant": r["variant"]}).update(
+                {f"{stake}_diff": r["mean_diff"], f"{stake}_ci": ci, f"{stake}_test_log_loss": r["test_log_loss"]})
+    return list(rows.values())
+
+
 def _stamp() -> dict:
     return {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "package_version": __version__,
             "model_version": MODEL_VERSION, "git_commit": _git_commit()}
@@ -192,7 +203,8 @@ def export_results() -> None:
         "model_scores": read_table("RQ2-REAL", "model_scores"), "comparisons": read_table("RQ2-REAL", "comparisons"),
         "hmm_states": read_table("RQ2-REAL", "hmm_states"), "calibration": read_table("RQ2-REAL", "calibration"),
         "lambda_curve": read_table("RQ3-REAL", "lambda_curve"), "cold_scores": read_table("RQ4-REAL", "cold_scores"),
-        "hybrid": read_table("EXP-HYBRID", "rho_grid"), "tilt": read_table("EXP-TILT", "residual_aggression"),
+        "hybrid": read_table("EXP-HYBRID", "rho_grid"), "hybrid_decomposition": _hybrid_decomposition(),
+        "tilt": read_table("EXP-TILT", "residual_aggression"),
         "tilt_comparisons": read_table("EXP-TILT", "comparisons"),
         "records": {k: read_result(k) for k in ("RQ1-REAL", "RQ2-REAL", "RQ3-REAL", "RQ4-REAL", "EXP-HYBRID", "EXP-TILT",
                                                  "REP-HYBRID-50NL")},

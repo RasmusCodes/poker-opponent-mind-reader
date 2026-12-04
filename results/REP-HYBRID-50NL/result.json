@@ -4,11 +4,11 @@
  "title": "Confirmatory replication of the hybrid model on an untouched stake ($0.25/$0.50)",
  "research_question": "RQ2",
  "data_kind": "historical-oos",
- "created": "2026-12-04T00:42:19+00:00",
+ "created": "2026-12-04T01:00:20+00:00",
  "package_version": "1.0.0",
  "model_version": "mindreader-models/1.0",
- "git_commit": "09f21fa",
- "git_dirty": true,
+ "git_commit": "0baaca8",
+ "git_dirty": false,
  "seeds": [
   20261204
  ],
@@ -43,14 +43,24 @@
   "eligible_players": 33,
   "test_decisions": 26739,
   "warm_players_also_at_25nl": 7,
-  "H6_supported": true
+  "H6_supported": true,
+  "posthoc_players_better": 26,
+  "posthoc_sign_test_p": 0.0013187271542847157,
+  "posthoc_leave_one_out_min": -0.009662609553020854,
+  "posthoc_leave_one_out_max": -0.008040418859949718,
+  "posthoc_switching_minus_static": -0.008499286101161444,
+  "posthoc_fixed_type_minus_static": -0.003575141581837385,
+  "posthoc_within_hand_only_minus_static": -0.005967596391300447,
+  "posthoc_across_hands_only_minus_static": -0.00781002722825335
  },
  "tables": {
   "rho_grid": "rho_grid.csv",
   "comparisons": "comparisons.csv",
-  "hmm_states": "hmm_states.csv"
+  "hmm_states": "hmm_states.csv",
+  "posthoc_per_player": "posthoc_per_player.csv",
+  "posthoc_decomposition": "posthoc_decomposition.csv"
  },
  "headline": "Replication on an untouched stake: the hybrid (rho 0.5, fixed in advance) vs the static model, -0.0085 nats per decision on 26,739 test decisions (95% CI -0.0116 to -0.0055); pre-registered bar: CI below zero and at most -0.002.",
  "verdict": "supported",
- "notes": ""
+ "notes": "posthoc_* metrics and tables were added after the H6 result was known and are not part of the pre-registered decision; the script as first run is commit 151a1c1."
 }

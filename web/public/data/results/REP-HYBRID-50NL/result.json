@@ -1,0 +1,66 @@
+{
+ "schema": "mindreader-results/1",
+ "experiment_id": "REP-HYBRID-50NL",
+ "title": "Confirmatory replication of the hybrid model on an untouched stake ($0.25/$0.50)",
+ "research_question": "RQ2",
+ "data_kind": "historical-oos",
+ "created": "2026-12-04T01:00:20+00:00",
+ "package_version": "1.0.0",
+ "model_version": "mindreader-models/1.0",
+ "git_commit": "0baaca8",
+ "git_dirty": false,
+ "seeds": [
+  20261204
+ ],
+ "config": {
+  "pre_registration": "docs/PREREGISTRATION_HYBRID.md",
+  "stake": "PokerStars $0.25/$0.50 6-max, 1-6 July 2009",
+  "static": "kappa 8",
+  "hmm": "K=6, sticky 50, 40 iterations, 2 restarts, tol 2e-6, refitted on this stake",
+  "rho": 0.5,
+  "transfer_cells_mapped_exactly": 0.9994369369369369
+ },
+ "data_provenance": {
+  "dataset": "phh-dataset/handhq50",
+  "upstream": "https://github.com/uoftcprg/phh-dataset",
+  "upstream_commit": "e47fbd5816372360bade4de5d712346fe1bb70f6",
+  "licence": "MIT (phh-dataset)",
+  "filter": "6-max tables only",
+  "hands_kept": 394679,
+  "built": "2026-12-03T19:40:47"
+ },
+ "metrics": {
+  "hybrid_minus_static": -0.008499286101161444,
+  "ci_lo": -0.011588669597070599,
+  "ci_hi": -0.005543237388320945,
+  "p_value": 0.0005,
+  "test_log_loss_static": 0.5948463929755237,
+  "test_log_loss_hybrid": 0.5863471068743622,
+  "test_log_loss_hmm": 0.5961552702328824,
+  "test_log_loss_transfer": 0.5866120391906525,
+  "validation_selected_rho": 0.5,
+  "warm_players": 33,
+  "eligible_players": 33,
+  "test_decisions": 26739,
+  "warm_players_also_at_25nl": 7,
+  "H6_supported": true,
+  "posthoc_players_better": 26,
+  "posthoc_sign_test_p": 0.0013187271542847157,
+  "posthoc_leave_one_out_min": -0.009662609553020854,
+  "posthoc_leave_one_out_max": -0.008040418859949718,
+  "posthoc_switching_minus_static": -0.008499286101161444,
+  "posthoc_fixed_type_minus_static": -0.003575141581837385,
+  "posthoc_within_hand_only_minus_static": -0.005967596391300447,
+  "posthoc_across_hands_only_minus_static": -0.00781002722825335
+ },
+ "tables": {
+  "rho_grid": "rho_grid.csv",
+  "comparisons": "comparisons.csv",
+  "hmm_states": "hmm_states.csv",
+  "posthoc_per_player": "posthoc_per_player.csv",
+  "posthoc_decomposition": "posthoc_decomposition.csv"
+ },
+ "headline": "Replication on an untouched stake: the hybrid (rho 0.5, fixed in advance) vs the static model, -0.0085 nats per decision on 26,739 test decisions (95% CI -0.0116 to -0.0055); pre-registered bar: CI below zero and at most -0.002.",
+ "verdict": "supported",
+ "notes": "posthoc_* metrics and tables were added after the H6 result was known and are not part of the pre-registered decision; the script as first run is commit 151a1c1."
+}

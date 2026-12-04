@@ -1,11 +1,14 @@
 # Findings
 
 All numbers come from the records in `results/` (re-run end to end at commit `ab81fb0`; scores, selections and verdicts
-reproduced exactly; RQ1-REAL, EXP-HYBRID and EXP-TILT were regenerated at `f0abc8e` after the fixes listed under
-"Reproducibility"; every record names the commit that produced it and whether the code differed from it, `git_dirty`). Data kinds: **synthetic** (simulated opponents with known hidden
+reproduced exactly; RQ1-REAL and EXP-TILT were regenerated at `f0abc8e` after the fixes listed under
+"Reproducibility", EXP-HYBRID at `0baaca8` with the same numbers plus a post-hoc decomposition; every record names the
+commit that produced it and whether the code differed from it, `git_dirty`). Data kinds: **synthetic** (simulated opponents with known hidden
 states), **historical-oos** (real HandHQ hands, fitted on 1-3 July, selected on 4 July, scored once on 5-6 July), and
 **historical** (descriptive analysis of real hands). The plan for the real-data tests and the exploitation study was
-committed before they were run: [PREREGISTRATION.md](PREREGISTRATION.md) (commit `d8cd865`).
+committed before they were run: [PREREGISTRATION.md](PREREGISTRATION.md) (commit `d8cd865`). The replication of the one
+exploratory gain (H6) has its own plan, committed before its data were downloaded:
+[PREREGISTRATION_HYBRID.md](PREREGISTRATION_HYBRID.md) (commit `09f21fa`).
 
 ## Pre-registered hypotheses
 
@@ -17,8 +20,10 @@ committed before they were run: [PREREGISTRATION.md](PREREGISTRATION.md) (commit
 | H4 | For new players, the static hierarchical model beats raw HUD frequencies and finest-situation frequencies | −0.0419 (CI −0.0465 to −0.0370) and −0.0902 (CI −0.0979 to −0.0827), Holm p = 0.002 each | **supported** |
 | H5a | Exploit-static and exploit-HMM beat the baseline (95% CI above zero) against most of 11 simulated profiles | 5 of 11 each | **not supported** |
 | H5b | Exploit-HMM beats exploit-static against switching profiles but not stationary ones | 0 of 4 switching, 0 of 7 stationary | **not supported** |
+| H6 | On an untouched stake ($0.25/$0.50), the hybrid (ρ = 0.5, fixed in advance) beats the static model on warm-cohort test log-loss, by at least 0.002 nats per decision | −0.0085 (95% CI −0.0116 to −0.0055) on 26,739 decisions from 33 players | **supported** |
 
-(Bootstrap p-values cannot resolve below 1/2,000 = 0.0005; four tests, so Holm's smallest adjusted value is 0.002.)
+(Bootstrap p-values cannot resolve below 1/2,000 = 0.0005; four tests, so Holm's smallest adjusted value is 0.002. H6 is
+a single test under its own plan, so no adjustment applies; its p-value is at the floor.)
 
 ## RQ1 · How many observations are needed?
 
@@ -58,8 +63,45 @@ to +0.0023), and logistic regression was best (0.7323 vs 0.7466).
 
 *Exploratory (EXP-HYBRID, not pre-registered).* Letting the HMM's states tilt each player's own statistics,
 E ∝ p_static · (θ_state/θ_pool)^ρ, with ρ = 0.5 chosen on validation, improved on the static model by 0.0032 nats per
-decision on the test days (95% CI 0.0025 to 0.0038). It was designed after H2's result was known, so it is a lead, not a
-finding: it needs a fresh pre-registered test on other data (other stakes or sites in the PHH dataset).
+decision on the test days (95% CI 0.0025 to 0.0038). It was designed after H2's result was known, so it was a lead, not
+a finding, until the pre-registered test below.
+
+*Confirmatory replication (REP-HYBRID-50NL, H6).* The plan ([PREREGISTRATION_HYBRID.md](PREREGISTRATION_HYBRID.md))
+fixed the stake, the cohort rules, the model settings (static κ = 8; HMM K = 6, sticky 50, refitted on the new stake;
+ρ = 0.5) and the decision rule before the data were downloaded. PokerStars $0.25/$0.50 is a much thinner stake: 109,310
+6-max hands from 6,853 players on 1-6 July, so only 33 players had 300 hands in both the training and the test days. All
+33 were used, as the plan required for fewer than 300 (the main study sampled 300). Test decisions: 26,739.
+
+| model | test log-loss | minus static (95% CI) |
+|---|---|---|
+| static hierarchical, κ = 8 | 0.5948 | |
+| HMM alone, K = 6, refitted | 0.5962 | +0.0013 (−0.0045 to +0.0071) |
+| **hybrid, ρ = 0.5 (H6)** | **0.5863** | **−0.0085 (−0.0116 to −0.0055)** |
+| hybrid with the $0.10/$0.25 HMM, not refitted | 0.5866 | −0.0082 (−0.0112 to −0.0055) |
+
+H6 is supported. The validation day picked ρ = 0.5 again (grid 0, 0.25, 0.5, 1). The states learned on the lower stake
+transfer almost without loss, although only 7 of the 33 players also appear there. The HMM alone is again no better than
+the static model (H2's direction, not significant with 33 players). The gain is larger than at $0.10/$0.25 (0.0085 vs
+0.0032), but with 33 players the interval cannot say whether the two stakes really differ.
+
+*Post-hoc checks (added after the H6 result was known; not part of its decision).* With so few players, is the gain
+carried by a few of them? No: 26 of the 33 were predicted better by the hybrid (exact sign test p = 0.0013), and leaving
+out any one player keeps the pooled difference between −0.0097 and −0.0080. Where does the information come from? The
+same hybrid with the state belief restricted (difference from static, 95% CI):
+
+| the state belief uses | $0.10/$0.25 | $0.25/$0.50 |
+|---|---|---|
+| earlier hands and earlier decisions of the same hand (the model tested) | −0.0032 (−0.0038 to −0.0025) | −0.0085 (−0.0116 to −0.0055) |
+| earlier hands only (belief frozen during a hand) | −0.0030 (−0.0037 to −0.0024) | −0.0078 (−0.0109 to −0.0049) |
+| earlier decisions of the same hand only (restarts every hand) | −0.0006 (−0.0010 to −0.0002) | −0.0060 (−0.0090 to −0.0027) |
+| everything so far, but no switching (one state per player) | −0.0006 (−0.0013 to +0.0002) | −0.0036 (−0.0067 to −0.0006) |
+
+At both stakes nearly all of the gain survives when only earlier hands inform the state (96% and 92% of it), so the
+hand-level state is not just absorbing the cards of the current hand. One fixed state per player captures little: the
+gain needs the belief to move. The reading that fits is a player's long-run statistics plus a low-dimensional deviation
+that lasts a while and then changes. That would also explain why forgetting failed (H3): it discards old data for every
+statistic at once, whereas the hybrid keeps the full-history estimate and moves only along a few shared directions. What
+the deviation is, a change in the player or in the table (opponents, game flow), the data cannot say.
 
 ## RQ3 · How quickly should a model adapt?
 
@@ -109,7 +151,9 @@ hero won against these archetypes (the baseline from 21 to 84 bb/100), so the si
 
 ## Failed or negative results, in one place
 
-* Shared hidden states lose to individual statistics on real players (H2), and forgetting never helped (H3).
+* Shared hidden states lose to individual statistics on real players (H2), and forgetting never helped (H3). On the
+  second stake the HMM alone was again no better than per-player statistics (+0.0013, CI −0.0045 to +0.0071).
+* A fixed player type adds almost nothing on top of a player's own statistics (post-hoc decomposition of the hybrid).
 * Exploitation gains in simulation were real on average but not reliable per opponent (H5a), and dynamics did not improve
   exploitation (H5b).
 * Deviation transfer over-fits.
@@ -130,6 +174,15 @@ hero won against these archetypes (the baseline from 21 to 84 bb/100), so the si
    the result is now reconstructed from the actions (Pluribus: exact finishing stacks). Only EXP-TILT uses it; the rebuilt
    tables were verified identical to the original ones in every other column, row by row (`scripts/compare_processed.py`).
 5. **Logistic regression** ran with max_iter = 1000 instead of the default 300 (convergence), set before the full run.
+6. **H6 cohorts.** The replication plan sampled 600 HMM training players; only 355 met its rule on the thinner stake (the
+   33 warm players and 322 others with ≥ 200 training hands), so all 355 were used. The warm cohort was all 33 eligible
+   players, which the plan specified for the case of fewer than 300.
+7. **H6 analysis script.** Written after the replication data were downloaded and built (only the build's counts of
+   files, hands and decisions and the files' date range had been looked at) and before any model was fitted on them.
+   The script as first run, and its output, are commit `151a1c1`.
+8. **H6 post-hoc checks.** The per-player sign test, the leave-one-player-out range and the decomposition (also added to
+   EXP-HYBRID) were written after the H6 result was known (commit `0baaca8`). The re-run at that commit reproduced the
+   first run's ρ grid, comparisons and state tables byte for byte.
 
 ## Reproducibility
 
@@ -138,3 +191,7 @@ exploratory, export) reproduced every pre-registered score, selection and verdic
 and fixed: the H1 split-half draws depended on the order in which DuckDB returned rows (individual reliabilities moved
 by about 0.01; the verdict and the share of cells within ±0.10 were unchanged), now fixed with an ORDER BY and re-run;
 and RQ5's raw match table was written in completion order (now sorted; aggregates were identical).
+
+The H6 replication alone: `python -m mindreader.datasets.phh_build --source handhq50`, then
+`python -m mindreader.experiments.replication_hybrid` (about 3 minutes); `scripts/reproduce.py` runs it as its
+`replication` step.

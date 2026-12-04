@@ -5,6 +5,7 @@
 | Source | What | Licence | Used for |
 |---|---|---|---|
 | [uoftcprg/phh-dataset](https://github.com/uoftcprg/phh-dataset), commit `e47fbd5` | HandHQ: anonymised online no-limit hold'em hand histories, PokerStars $0.10/$0.25 (folder `PS-2009-07-01_2009-07-23_25NLH_OBFU`, 4,379 files, 4.36M hands) | MIT | real-data studies (RQ1-RQ4) |
+| same | HandHQ PokerStars $0.25/$0.50 (folder `PS-2009-07-01_2009-07-23_50NLH_OBFU`, 1,231 files, 1.23M hands), downloaded only after the replication plan was committed | MIT | the pre-registered replication of the hybrid (H6) only |
 | same | Pluribus: the 10,000 six-handed hands of Brown & Sandholm (2019), every hole card recorded | MIT | full-information bluff/value study, replay |
 | simulation | synthetic opponents with known hidden states (`mindreader.sim`) | this repository | RQ1-RQ5 with ground truth |
 
@@ -15,10 +16,13 @@ decision tables are not either (they are rebuilt deterministically).
 
 ```sh
 git clone --filter=blob:none --no-checkout --depth 1 https://github.com/uoftcprg/phh-dataset.git data/raw/phh-dataset
-git -C data/raw/phh-dataset sparse-checkout set --no-cone '/data/pluribus/' '/data/handhq/PS-2009-07-01_2009-07-23_25NLH_OBFU/' '/LICENSE' '/README.md'
-git -C data/raw/phh-dataset checkout main          # about 3.7 GB
-python -m mindreader.datasets.phh_build --raw data/raw/phh-dataset --out data/processed --workers 8   # ~10-20 min
+git -C data/raw/phh-dataset sparse-checkout set --no-cone '/data/pluribus/' '/data/handhq/PS-2009-07-01_2009-07-23_25NLH_OBFU/' '/data/handhq/PS-2009-07-01_2009-07-23_50NLH_OBFU/' '/LICENSE' '/README.md'
+git -C data/raw/phh-dataset checkout main          # about 4.5 GB (3.6 GB for $0.10/$0.25, 0.8 GB for $0.25/$0.50)
+python -m mindreader.datasets.phh_build --raw data/raw/phh-dataset --out data/processed --workers 8 --source all   # ~15-25 min
 ```
+
+`--source both` builds the main study's data only (Pluribus and $0.10/$0.25); `--source handhq50` builds the
+replication stake alone.
 
 `data/processed/<source>/manifest.json` records the upstream commit, the SHA-256 of every input file, counts and
 replay issues.
@@ -32,6 +36,10 @@ replay issues.
   hole cards when known (showdowns), the made-hand percentile and strength bucket at that point, and the player's net
   result for the hand.
 * About 12,500 hands occur in two source files; loaders keep one copy per (hand id, player, decision number).
+* **Replication stake ($0.25/$0.50).** Same build. Here 6-max tables run through 20 July (394,679 6-max hands of
+  1,230,390 read), but the pre-registered replication uses 1-6 July only, like the main study: **109,310 hands, 970,566
+  decisions, 6,853 players**. The stake is about sixteen times thinner than $0.10/$0.25, so only 33 players have 300
+  hands in both the training and the test days. The 7-20 July hands are built and remain unanalysed.
 * 16,249 actions were "fold when checking was free"; they are recorded as folds for the betting state but are not
   decisions in the model (a fold is not a legal symbol when checking is free).
 
@@ -52,4 +60,4 @@ replay issues.
 ## Splits (fixed in docs/PREREGISTRATION.md)
 
 train 1-3 July · validation 4 July · test 5-6 July (ET timestamps in the source). Cohorts are drawn with numpy seed
-20261129.
+20261129. The replication uses the same days on its own stake, with seed 20261204 (docs/PREREGISTRATION_HYBRID.md).

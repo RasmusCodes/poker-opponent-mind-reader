@@ -6,7 +6,7 @@ import { betaInterval } from "../engine/beta";
 interface RealData {
   player_profiles?: { player: string; stats: Record<string, Record<string, [number, number]>> }[];
   stabilisation: Row[]; cells: Row[]; reliability_curves: Row[]; model_scores: Row[]; comparisons: Row[]; hmm_states: Row[];
-  calibration: Row[]; lambda_curve: Row[]; cold_scores: Row[]; hybrid: Row[]; tilt: Row[]; tilt_comparisons: Row[];
+  calibration: Row[]; lambda_curve: Row[]; cold_scores: Row[]; hybrid: Row[]; hybrid_decomposition?: Row[]; tilt: Row[]; tilt_comparisons: Row[];
   records: Record<string, Row | null>; timelines?: { model: string; profiles: Row[]; timelines: { player: string; hands: number; t: number[]; post: number[][] }[] };
 }
 interface PluData { players: Row[]; by_street: Row[]; record: Row | null }
@@ -16,6 +16,16 @@ const STAT_LABEL: Record<string, string> = {
   flop_cbet: "flop c-bet", fold_to_flop_bet: "folds to a flop bet", raise_flop_bet: "raises a flop bet", river_bet_checked_to: "bets the river when checked to",
 };
 const FAMILY_ORDER = ["population", "frequency", "leaf_frequency", "static", "forgetting", "mixture", "hmm", "logistic"];
+const VARIANT_LABEL: Record<string, string> = {
+  switching: "earlier hands + this hand so far (as tested)",
+  across_hands_only: "earlier hands only",
+  within_hand_only: "this hand only (resets each hand)",
+  fixed_type: "no switching (one state per player)",
+};
+const withCi = (v: number | null | undefined, c: number[] | null | undefined) =>
+  v === null || v === undefined ? "–" : (
+    <span>{signed(v, 4)}{c && <><br /><span style={{ fontSize: 11, color: "var(--muted)" }}>{signed(c[0], 4)} to {signed(c[1], 4)}</span></>}</span>
+  );
 
 export function RealData() {
   const { data, error } = useData<RealData>(() => load<RealData>("real.json"));
@@ -66,6 +76,9 @@ function RealInner({ d, plu }: { d: RealData; plu: PluData | null }) {
   const tl = d.timelines;
   const profs = tl?.profiles ?? [];
   const line = tl?.timelines[player];
+  const rep = d.records["REP-HYBRID-50NL"];
+  const vOrder = Object.keys(VARIANT_LABEL);
+  const decomp = (d.hybrid_decomposition ?? []).slice().sort((a, b) => vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant));
   return (
     <div>
       <h2>Real players: HandHQ PokerStars $0.10/$0.25, 6-max, July 2009</h2>
@@ -129,6 +142,31 @@ function RealInner({ d, plu }: { d: RealData; plu: PluData | null }) {
         <Panel title="Exploratory follow-ups" sub={<span>Not pre-registered. <KindBadge kind="historical-oos" /></span>}>
           <p className="ps" style={{ margin: "2px 0 6px" }}>{d.records["EXP-HYBRID"]?.headline}</p>
           <Table rows={d.hybrid} cols={[{ key: "rho", label: "ρ (state tilt)", num: true, digits: 2 }, { key: "val_log_loss", label: "validation", num: true, digits: 5 }, { key: "test_log_loss", label: "test", num: true, digits: 5 }]} />
+          {rep && (
+            <div style={{ margin: "10px 0 4px", padding: "8px 10px", border: "1px solid var(--rule)", borderRadius: 8 }}>
+              <div className="ps" style={{ fontFamily: "var(--mono)", marginBottom: 4 }}>Pre-registered replication on an untouched stake ($0.25/$0.50) <Verdict v={rep.verdict} /></div>
+              <div style={{ fontSize: 12.5 }}>{rep.headline}</div>
+              {rep.metrics?.posthoc_players_better !== undefined && (
+                <div className="ps" style={{ marginTop: 4 }}>
+                  Only {rep.metrics.warm_players} players met the pre-registered rule (300+ hands in training and in test), so the
+                  interval is wide. Post-hoc: {rep.metrics.posthoc_players_better} of {rep.metrics.warm_players} players were predicted
+                  better (sign test p = {fmt(rep.metrics.posthoc_sign_test_p, 4)}), and leaving out any one player keeps the difference
+                  between {signed(rep.metrics.posthoc_leave_one_out_min, 4)} and {signed(rep.metrics.posthoc_leave_one_out_max, 4)}.
+                </div>
+              )}
+            </div>
+          )}
+          {decomp.length > 0 && (
+            <>
+              <p className="ps" style={{ margin: "10px 0 6px" }}>
+                Where the gain comes from (post-hoc): the same hybrid with the state belief restricted. Difference from the static
+                model in nats per decision, test days, 95% cluster-bootstrap interval; negative is better.
+              </p>
+              <Table rows={decomp} cols={[{ key: "variant", label: "the state belief uses", render: (r) => VARIANT_LABEL[r.variant] ?? r.variant },
+                { key: "nl25_diff", label: "$0.10/$0.25", num: true, render: (r) => withCi(r.nl25_diff, r.nl25_ci) },
+                { key: "nl50_diff", label: "$0.25/$0.50", num: true, render: (r) => withCi(r.nl50_diff, r.nl50_ci) }]} />
+            </>
+          )}
           <p className="ps" style={{ margin: "10px 0 6px" }}>{d.records["EXP-TILT"]?.headline}</p>
           <Table rows={d.tilt} cols={[{ key: "condition", label: "previous hand" }, { key: "decisions", label: "decisions", num: true, digits: 0 },
             { key: "observed_aggression", label: "bet/raise rate", num: true, render: (r) => pct(r.observed_aggression) },

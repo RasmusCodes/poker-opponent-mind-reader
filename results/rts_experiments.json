@@ -8,7 +8,7 @@
    "ci_hi": -0.002546088204122823,
    "p_value": 0.0005
   },
-  "logged": "2026-12-03T12:11:03+00:00",
+  "logged": "2026-12-04T01:12:29+00:00",
   "result_kind": "out_of_sample_test",
   "hypothesis": "RQ2",
   "dataset": "phh-dataset/handhq",
@@ -67,9 +67,17 @@
    "eligible_players": 33,
    "test_decisions": 26739,
    "warm_players_also_at_25nl": 7,
-   "H6_supported": true
+   "H6_supported": true,
+   "posthoc_players_better": 26,
+   "posthoc_sign_test_p": 0.0013187271542847157,
+   "posthoc_leave_one_out_min": -0.009662609553020854,
+   "posthoc_leave_one_out_max": -0.008040418859949718,
+   "posthoc_switching_minus_static": -0.008499286101161444,
+   "posthoc_fixed_type_minus_static": -0.003575141581837385,
+   "posthoc_within_hand_only_minus_static": -0.005967596391300447,
+   "posthoc_across_hands_only_minus_static": -0.00781002722825335
   },
-  "logged": "2026-12-04T00:42:19+00:00",
+  "logged": "2026-12-04T01:00:20+00:00",
   "result_kind": "out_of_sample_test",
   "hypothesis": "RQ2",
   "dataset": "phh-dataset/handhq50",

@@ -5,7 +5,7 @@
     python scripts/reproduce.py --only synthetic exploitation
 
 Steps and approximate times on a 2026 laptop: synthetic 12 min, exploitation 13 min (8 processes), pluribus 1 min,
-real_handhq 55 min, exploratory_real 18 min, export 2 min.
+real_handhq 55 min, exploratory_real 25 min, replication (H6, $0.25/$0.50) 3 min, export 2 min.
 """
 from __future__ import annotations
 
@@ -15,12 +15,13 @@ import sys
 import time
 
 STEPS = [
-    ("data", ["-m", "mindreader.datasets.phh_build", "--source", "both"]),
+    ("data", ["-m", "mindreader.datasets.phh_build", "--source", "all"]),
     ("synthetic", ["-m", "mindreader.experiments.synthetic"]),
     ("exploitation", ["-m", "mindreader.experiments.exploitation"]),
     ("pluribus", ["-m", "mindreader.experiments.pluribus"]),
     ("real", ["-m", "mindreader.experiments.real_handhq"]),
     ("exploratory", ["-m", "mindreader.experiments.exploratory_real"]),
+    ("replication", ["-m", "mindreader.experiments.replication_hybrid"]),
     ("export", ["-m", "mindreader.export.web"]),
 ]
 

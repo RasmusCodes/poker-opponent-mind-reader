@@ -19,6 +19,7 @@
   },
   "data_sources": [
     {"name": "HandHQ PokerStars $0.10/$0.25 6-max, 1-6 July 2009", "provider": "uoftcprg/phh-dataset", "commit": "e47fbd5", "licence": "MIT", "kind": "historical"},
+    {"name": "HandHQ PokerStars $0.25/$0.50 6-max, 1-6 July 2009 (replication H6 only)", "provider": "uoftcprg/phh-dataset", "commit": "e47fbd5", "licence": "MIT", "kind": "historical"},
     {"name": "Pluribus hands (Brown & Sandholm 2019)", "provider": "uoftcprg/phh-dataset", "commit": "e47fbd5", "licence": "MIT", "kind": "historical"},
     {"name": "synthetic opponents with known hidden states", "provider": "this repository", "kind": "synthetic"}
   ],
@@ -30,6 +31,7 @@
     "schemas": "docs/SCHEMAS.md"
   },
   "pre_registration": "docs/PREREGISTRATION.md",
+  "pre_registration_replication": "docs/PREREGISTRATION_HYBRID.md",
   "research_questions": {
     "RQ1": "How many observations are needed to identify tendencies?",
     "RQ2": "When does an HMM outperform static opponent statistics?",

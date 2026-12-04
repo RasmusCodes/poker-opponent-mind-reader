@@ -70,5 +70,9 @@ The pre-registered real-data test (H2) compared the HMM (shared states learned f
 hierarchical statistics. The static model won by 0.011 nats per decision on the test days (RQ2-REAL). With hundreds to
 thousands of hands per player, a player's own statistics beat a handful of shared archetypes: real players form a
 continuum, not six types. An exploratory hybrid in which the HMM's states *tilt each player's own statistics*
-(E ∝ p_static · (θ_s/θ_pop)^ρ) improved on the static model by 0.003 nats per decision (EXP-HYBRID; chosen and scored
-after the pre-registered results were known, so it needs an independent replication before it counts).
+(E ∝ p_static · (θ_s/θ_pop)^ρ) improved on the static model by 0.003 nats per decision (EXP-HYBRID). It was chosen
+after the pre-registered results were known, so it was tested again under its own pre-registration on a stake the
+project had never touched, PokerStars $0.25/$0.50, and held: 0.0085 better (95% CI 0.0055 to 0.0116, 33 players;
+REP-HYBRID-50NL). Restricting what informs the state shows where the gain comes from: almost all of it survives when
+only the player's earlier hands inform the state, and little survives with one fixed state per player. The states track
+deviations from a player's long-run statistics that last a while and then change, not the cards of the current hand.

@@ -1,7 +1,8 @@
 # Limitations
 
 **Data**
-* Real data are one site, one stake ($0.10/$0.25), six days of July 2009, 6-max only. Player pools, stakes and eras
+* Real data are one site, six days of July 2009, 6-max only: the main study uses $0.10/$0.25, and one replication
+  (H6) used $0.25/$0.50, where only 33 players had enough hands, so its interval is wide. Player pools, stakes and eras
   differ; nothing here says how 2026 players behave.
 * Hole cards are known only at showdown in HandHQ: strength-based quantities (bluff and value shares) use a selected
   sample. The Pluribus study shows the direction of the bias (shown bets understate bluffing).
@@ -15,7 +16,9 @@
 * Situation trees are fixed by hand (five levels); smoothing uses plug-in parent estimates (empirical Bayes), so
   intervals are slightly too narrow where parents are poorly estimated.
 * The HMM's states are shared across players; per-player emission tables inside an HMM were explored only as the
-  hybrid (exploratory, needs replication).
+  hybrid, which then replicated on a second stake (H6). Its states are statistical, not psychological: a state that
+  persists over many hands can track the table (who the opponents are, how the game is running) as much as the
+  player's mood, and nothing in the data separates the two.
 * First-order Markov dynamics with geometric durations; no explicit tilt triggers in the real-data models.
 
 **Decision engine and simulation**
@@ -29,4 +32,8 @@
 * A 40-player pipeline smoke test printed test-period scores before the full pre-registered run (the plan was not
   changed afterwards). The exploratory hybrid and tilt analyses were designed after the pre-registered results were
   known and are labelled as such.
+* The H6 analysis script was written after the replication data had been built (only counts of hands, players and
+  decisions had been seen) and before any model touched them; the per-player and decomposition checks were added after
+  the H6 result was known. The script as first run is commit `151a1c1`, and the re-run with the checks gave identical
+  primary numbers.
 * PLO is supported by the importers, evaluator and context model, but the studies and the simulator use hold'em only.

@@ -4,10 +4,10 @@
  "title": "Exploratory: hidden states on top of each player's own statistics",
  "research_question": "RQ2",
  "data_kind": "historical-oos",
- "created": "2026-12-03T12:11:03+00:00",
+ "created": "2026-12-04T01:12:29+00:00",
  "package_version": "1.0.0",
  "model_version": "mindreader-models/1.0",
- "git_commit": "f0abc8e",
+ "git_commit": "0baaca8",
  "git_dirty": false,
  "seeds": [
   20261129
@@ -15,7 +15,8 @@
  "config": {
   "pre_registered": false,
   "hmm": "RQ2-REAL hmm_model.json (K=6, sticky 50)",
-  "static": "kappa 8"
+  "static": "kappa 8",
+  "decomposition": "variants of hybrid_variants(); added after the H6 replication result was known"
  },
  "data_provenance": {
   "dataset": "phh-dataset/handhq",
@@ -34,7 +35,8 @@
   "p_value": 0.0005
  },
  "tables": {
-  "rho_grid": "rho_grid.csv"
+  "rho_grid": "rho_grid.csv",
+  "decomposition": "decomposition.csv"
  },
  "headline": "Exploratory: letting the 6 hidden states tilt each player's own statistics (rho = 0.5 chosen on validation) changes test log-loss by -0.0032 nats per decision (95% CI -0.0038 to -0.0025).",
  "verdict": "exploratory",

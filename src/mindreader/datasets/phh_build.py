@@ -185,13 +185,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--raw", default="data/raw/phh-dataset")
     ap.add_argument("--out", default="data/processed")
-    ap.add_argument("--source", choices=["handhq", "handhq50", "pluribus", "both"], default="both")
+    ap.add_argument("--source", choices=["handhq", "handhq50", "pluribus", "both", "all"], default="both",
+                    help="both = Pluribus + $0.10/$0.25 (main study); all = both + $0.25/$0.50 (replication)")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--no-strength", action="store_true")
     ap.add_argument("--limit-files", type=int)
     a = ap.parse_args(argv)
-    for s in (["pluribus", "handhq"] if a.source == "both" else [a.source]):
+    groups = {"both": ["pluribus", "handhq"], "all": ["pluribus", "handhq", "handhq50"]}
+    for s in groups.get(a.source, [a.source]):
         m = build(Path(a.raw), Path(a.out), s, workers=a.workers, batch=a.batch, strength=not a.no_strength,
                   limit_files=a.limit_files)
         print(json.dumps({k: m[k] for k in ("source", "stats", "seconds")}, indent=1))
