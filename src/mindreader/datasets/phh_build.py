@@ -127,11 +127,17 @@ def _sha256(p: Path) -> str:
     return h.hexdigest()
 
 
+HANDHQ_FOLDERS = {
+    "handhq": "PS-2009-07-01_2009-07-23_25NLH_OBFU",     # main study ($0.10/$0.25)
+    "handhq50": "PS-2009-07-01_2009-07-23_50NLH_OBFU",   # replication of the hybrid model ($0.25/$0.50), see PREREGISTRATION_HYBRID.md
+}
+
+
 def build(raw: Path, out: Path, source: str, workers: int = 6, batch: int = 8, strength: bool = True,
           limit_files: int | None = None) -> dict:
     raw = Path(raw)
-    if source == "handhq":
-        files = sorted((raw / "data" / "handhq").glob("PS-2009-07-01_2009-07-23_25NLH_OBFU/**/*.phhs"),
+    if source in HANDHQ_FOLDERS:
+        files = sorted((raw / "data" / "handhq").glob(f"{HANDHQ_FOLDERS[source]}/**/*.phhs"),
                        key=lambda p: int(re.search(r"handhq_(\d+)-", p.name).group(1)))
         six = True
     elif source == "pluribus":
@@ -179,7 +185,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--raw", default="data/raw/phh-dataset")
     ap.add_argument("--out", default="data/processed")
-    ap.add_argument("--source", choices=["handhq", "pluribus", "both"], default="both")
+    ap.add_argument("--source", choices=["handhq", "handhq50", "pluribus", "both"], default="both")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--no-strength", action="store_true")

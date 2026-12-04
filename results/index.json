@@ -30,6 +30,16 @@
   "git_commit": "ab81fb0"
  },
  {
+  "experiment_id": "REP-HYBRID-50NL",
+  "title": "Confirmatory replication of the hybrid model on an untouched stake ($0.25/$0.50)",
+  "research_question": "RQ2",
+  "data_kind": "historical-oos",
+  "created": "2026-12-04T00:42:19+00:00",
+  "headline": "Replication on an untouched stake: the hybrid (rho 0.5, fixed in advance) vs the static model, -0.0085 nats per decision on 26,739 test decisions (95% CI -0.0116 to -0.0055); pre-registered bar: CI below zero and at most -0.002.",
+  "verdict": "supported",
+  "git_commit": "09f21fa"
+ },
+ {
   "experiment_id": "RQ1-REAL",
   "title": "How many hands until a player's statistics are reliable? (HandHQ 25NL)",
   "research_question": "RQ1",

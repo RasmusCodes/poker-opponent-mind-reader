@@ -52,6 +52,32 @@
   "costs": "not applicable (poker opponent modelling, no trading)"
  },
  {
+  "name": "REP-HYBRID-50NL",
+  "metrics": {
+   "hybrid_minus_static": -0.008499286101161444,
+   "ci_lo": -0.011588669597070599,
+   "ci_hi": -0.005543237388320945,
+   "p_value": 0.0005,
+   "test_log_loss_static": 0.5948463929755237,
+   "test_log_loss_hybrid": 0.5863471068743622,
+   "test_log_loss_hmm": 0.5961552702328824,
+   "test_log_loss_transfer": 0.5866120391906525,
+   "validation_selected_rho": 0.5,
+   "warm_players": 33,
+   "eligible_players": 33,
+   "test_decisions": 26739,
+   "warm_players_also_at_25nl": 7,
+   "H6_supported": true
+  },
+  "logged": "2026-12-04T00:42:19+00:00",
+  "result_kind": "out_of_sample_test",
+  "hypothesis": "RQ2",
+  "dataset": "phh-dataset/handhq50",
+  "costs": "not applicable (poker opponent modelling, no trading)",
+  "oos": true,
+  "verdict": "supported"
+ },
+ {
   "name": "RQ1-REAL",
   "metrics": {
    "cells": 24,
