@@ -56,15 +56,32 @@ def read_result(exp_id: str) -> dict | None:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
+def _ci(v):
+    return json.loads(v) if isinstance(v, str) else v
+
+
 def _hybrid_decomposition() -> list[dict]:
-    """Post-hoc decomposition of the hybrid at both stakes, one row per variant (difference from static, 95% CI)."""
+    """The hybrid's decomposition, one row per variant (difference from static, 95% CI): post-hoc at both stakes on the
+    5-6 July test days (nl25, nl50) and its pre-registered re-test on $0.25/$0.50, 7-18 July (jul, REP-DECOMP-50NL)."""
     rows: dict[str, dict] = {}
-    for exp, table, stake in (("EXP-HYBRID", "decomposition", "nl25"), ("REP-HYBRID-50NL", "posthoc_decomposition", "nl50")):
+    for exp, table, stake in (("EXP-HYBRID", "decomposition", "nl25"), ("REP-HYBRID-50NL", "posthoc_decomposition", "nl50"),
+                              ("REP-DECOMP-50NL", "decomposition", "jul")):
         for r in read_table(exp, table):
-            ci = json.loads(r["ci95"]) if isinstance(r["ci95"], str) else r["ci95"]
-            rows.setdefault(r["variant"], {"variant": r["variant"]}).update(
-                {f"{stake}_diff": r["mean_diff"], f"{stake}_ci": ci, f"{stake}_test_log_loss": r["test_log_loss"]})
+            row = rows.setdefault(r["variant"], {"variant": r["variant"]})
+            row.update({f"{stake}_diff": r["mean_diff"], f"{stake}_ci": _ci(r["ci95"]),
+                        f"{stake}_test_log_loss": r["test_log_loss"]})
+            if "share_of_gain" in r:
+                row.update({f"{stake}_share": r["share_of_gain"], f"{stake}_share_ci": _ci(r["share_ci95"])})
     return list(rows.values())
+
+
+def _decomposition_windows() -> list[dict]:
+    """REP-DECOMP-50NL secondary analyses: each 6-day window alone and the long 7-20 July window."""
+    def label(w: str) -> str:
+        return {"W2": "7-12 July", "W3": "13-18 July"}.get(w, "7-20 July, long window" if w.startswith("7-20") else w)
+
+    rows = read_table("REP-DECOMP-50NL", "by_window") + read_table("REP-DECOMP-50NL", "long_window")
+    return [{**r, "window": label(r["window"]), "ci95": _ci(r["ci95"]), "share_ci95": _ci(r["share_ci95"])} for r in rows]
 
 
 def _stamp() -> dict:
@@ -204,10 +221,11 @@ def export_results() -> None:
         "hmm_states": read_table("RQ2-REAL", "hmm_states"), "calibration": read_table("RQ2-REAL", "calibration"),
         "lambda_curve": read_table("RQ3-REAL", "lambda_curve"), "cold_scores": read_table("RQ4-REAL", "cold_scores"),
         "hybrid": read_table("EXP-HYBRID", "rho_grid"), "hybrid_decomposition": _hybrid_decomposition(),
+        "decomposition_windows": _decomposition_windows(),
         "tilt": read_table("EXP-TILT", "residual_aggression"),
         "tilt_comparisons": read_table("EXP-TILT", "comparisons"),
         "records": {k: read_result(k) for k in ("RQ1-REAL", "RQ2-REAL", "RQ3-REAL", "RQ4-REAL", "EXP-HYBRID", "EXP-TILT",
-                                                 "REP-HYBRID-50NL")},
+                                                 "REP-HYBRID-50NL", "REP-DECOMP-50NL")},
     }
     tl = RESULTS / "RQ2-REAL" / "timelines.json"
     if tl.exists():

@@ -1,9 +1,9 @@
 # Limitations
 
 **Data**
-* Real data are one site, six days of July 2009, 6-max only: the main study uses $0.10/$0.25, and one replication
-  (H6) used $0.25/$0.50, where only 33 players had enough hands, so its interval is wide. Player pools, stakes and eras
-  differ; nothing here says how 2026 players behave.
+* Real data are one site in July 2009, 6-max only: the main study uses six days of $0.10/$0.25; the hybrid's
+  pre-registered tests use $0.25/$0.50, where few players have enough hands (33 for H6 on 1-6 July, 75 for H7-H9 on
+  7-18 July). Player pools, stakes and eras differ; nothing here says how 2026 players behave.
 * Hole cards are known only at showdown in HandHQ: strength-based quantities (bluff and value shares) use a selected
   sample. The Pluribus study shows the direction of the bias (shown bets understate bluffing).
 * The per-hand net result is reconstructed (the source field is unreliable); rake and side pots are ignored. Only the
@@ -16,9 +16,10 @@
 * Situation trees are fixed by hand (five levels); smoothing uses plug-in parent estimates (empirical Bayes), so
   intervals are slightly too narrow where parents are poorly estimated.
 * The HMM's states are shared across players; per-player emission tables inside an HMM were explored only as the
-  hybrid, which then replicated on a second stake (H6). Its states are statistical, not psychological: a state that
-  persists over many hands can track the table (who the opponents are, how the game is running) as much as the
-  player's mood, and nothing in the data separates the two.
+  hybrid, which then replicated on a second stake (H6, H7). Most of its gain does not need the state to change (H9):
+  it comes from the states pooling a player's behaviour across situations. Its states are statistical, not
+  psychological: the part that does change over hands can track the table (who the opponents are, how the game is
+  running) as much as the player's mood, and nothing in the data separates the two.
 * First-order Markov dynamics with geometric durations; no explicit tilt triggers in the real-data models.
 
 **Decision engine and simulation**
@@ -36,4 +37,6 @@
   decisions had been seen) and before any model touched them; the per-player and decomposition checks were added after
   the H6 result was known. The script as first run is commit `151a1c1`, and the re-run with the checks gave identical
   primary numbers.
+* The H7-H9 thresholds were set after the decomposition had been computed on 1-6 July (already analysed data), which
+  is why that plan quotes those values; the 7-20 July hands had been counted but not modelled.
 * PLO is supported by the importers, evaluator and context model, but the studies and the simulator use hold'em only.

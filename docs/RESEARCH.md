@@ -8,7 +8,9 @@ states), **historical-oos** (real HandHQ hands, fitted on 1-3 July, selected on 
 **historical** (descriptive analysis of real hands). The plan for the real-data tests and the exploitation study was
 committed before they were run: [PREREGISTRATION.md](PREREGISTRATION.md) (commit `d8cd865`). The replication of the one
 exploratory gain (H6) has its own plan, committed before its data were downloaded:
-[PREREGISTRATION_HYBRID.md](PREREGISTRATION_HYBRID.md) (commit `09f21fa`).
+[PREREGISTRATION_HYBRID.md](PREREGISTRATION_HYBRID.md) (commit `09f21fa`). So does the test of where that gain comes from
+(H7-H9), committed before any model was fitted on its hands:
+[PREREGISTRATION_DECOMPOSITION.md](PREREGISTRATION_DECOMPOSITION.md) (commit `088d119`).
 
 ## Pre-registered hypotheses
 
@@ -21,9 +23,13 @@ exploratory gain (H6) has its own plan, committed before its data were downloade
 | H5a | Exploit-static and exploit-HMM beat the baseline (95% CI above zero) against most of 11 simulated profiles | 5 of 11 each | **not supported** |
 | H5b | Exploit-HMM beats exploit-static against switching profiles but not stationary ones | 0 of 4 switching, 0 of 7 stationary | **not supported** |
 | H6 | On an untouched stake ($0.25/$0.50), the hybrid (ρ = 0.5, fixed in advance) beats the static model on warm-cohort test log-loss, by at least 0.002 nats per decision | −0.0085 (95% CI −0.0116 to −0.0055) on 26,739 decisions from 33 players | **supported** |
+| H7 | On later hands of that stake (7-18 July, two windows with the H6 rules), the hybrid beats the static model again, by at least 0.002 | −0.0082 (95% CI −0.0106 to −0.0059) on 70,809 decisions from 75 players | **supported** |
+| H8 | The player's earlier hands alone keep at least three quarters of the hybrid's gain (lower end of the 95% interval) | 94% (92% to 96%) | **supported** |
+| H9 | Most of the gain needs the state to change: switching beats one fixed state per player, which keeps at most half of the gain | switching better by 0.0025 (CI 0.0016 to 0.0034), but the fixed state keeps 69% (54% to 81%) | **not supported** |
 
 (Bootstrap p-values cannot resolve below 1/2,000 = 0.0005; four tests, so Holm's smallest adjusted value is 0.002. H6 is
-a single test under its own plan, so no adjustment applies; its p-value is at the floor.)
+a single test under its own plan, so no adjustment applies; its p-value is at the floor. H7-H9 make three different
+claims under a third plan and get a verdict each, without adjustment.)
 
 ## RQ1 · How many observations are needed?
 
@@ -96,12 +102,40 @@ same hybrid with the state belief restricted (difference from static, 95% CI):
 | earlier decisions of the same hand only (restarts every hand) | −0.0006 (−0.0010 to −0.0002) | −0.0060 (−0.0090 to −0.0027) |
 | everything so far, but no switching (one state per player) | −0.0006 (−0.0013 to +0.0002) | −0.0036 (−0.0067 to −0.0006) |
 
-At both stakes nearly all of the gain survives when only earlier hands inform the state (96% and 92% of it), so the
-hand-level state is not just absorbing the cards of the current hand. One fixed state per player captures little: the
-gain needs the belief to move. The reading that fits is a player's long-run statistics plus a low-dimensional deviation
-that lasts a while and then changes. That would also explain why forgetting failed (H3): it discards old data for every
-statistic at once, whereas the hybrid keeps the full-history estimate and moves only along a few shared directions. What
-the deviation is, a change in the player or in the table (opponents, game flow), the data cannot say.
+At both stakes nearly all of the gain survived when only earlier hands informed the state (96% and 92% of it), so the
+hand-level state was not just absorbing the cards of the current hand. One fixed state per player kept less (19% and
+42%), which I first read as "the gain needs the belief to move": a player's long-run statistics plus a low-dimensional
+deviation that lasts a while and then changes, which would also have explained why forgetting failed (H3). Both readings
+were then tested on new hands under a plan of their own (below). The first held; the second did not.
+
+*Confirmatory test of the decomposition (REP-DECOMP-50NL, H7-H9).* The plan
+([PREREGISTRATION_DECOMPOSITION.md](PREREGISTRATION_DECOMPOSITION.md)) fixed the windows, cohort rules, model settings and
+thresholds before any model was fitted on the $0.25/$0.50 hands of 7-20 July; its code first reproduced H6 on 1-6 July
+to the last digit. Two consecutive 6-day windows with exactly the H6 rules, 7-12 and 13-18 July, gave 75 warm players
+(43 and 42; 10 in both) and 70,809 test decisions:
+
+| the state belief uses | minus static (95% CI) | share of the gain kept (95% CI) |
+|---|---|---|
+| earlier hands and earlier decisions of the same hand (the model tested) | −0.0082 (−0.0106 to −0.0059) | 100% |
+| earlier hands only (belief frozen during a hand) | −0.0078 (−0.0101 to −0.0055) | 94% (92% to 96%) |
+| earlier decisions of the same hand only (restarts every hand) | −0.0058 (−0.0075 to −0.0039) | 70% (61% to 78%) |
+| everything so far, but no switching (one state per player) | −0.0057 (−0.0081 to −0.0034) | 69% (54% to 81%) |
+
+H7 and H8 are supported; H9 is not. The hybrid's gain held again, its second pre-registered confirmation: 66 of the 75
+players were predicted better, and leaving out any one player keeps the difference between −0.0090 and −0.0079. Nearly all of the gain comes
+from the player's earlier hands; what the decisions already made in the current hand add is −0.0005 (−0.0006 to
+−0.0004). But one fixed state per player keeps 69% of the gain. Switching does help on top of it (−0.0025, CI −0.0034
+to −0.0016), yet less than half of the gain depends on it, so H9's rule failed. Each window alone, and one long 7-20 July
+window (secondary: 179 players, 194,098 test decisions), show the same pattern: earlier hands keep 92-96% of the gain,
+one fixed state 65-74%. The HMM alone was again no better than the static model (−0.0008, CI −0.0062 to +0.0043), and
+the validation days picked ρ = 0.5 again. At this stake the gain is now 0.0085 on 1-6 July and 0.0082 on 7-18 July
+(0.0090 in the overlapping long window), and the 7-18 July interval no longer overlaps the 0.0032 of $0.10/$0.25.
+
+What this changes: most of the hybrid's gain is a better estimate of each player's fixed tendencies, with the shared
+states letting what a player does in one situation inform the others, and about a third of it comes from the state
+changing over time. The post-hoc reading that the gain needs a moving deviation was wrong, and the explanation of H3
+built on it loses its support. Why the fixed state kept only 19% at $0.10/$0.25 (post hoc, 5-6 July, with the main study's HMM) is not
+known. What the switching part tracks, the player or the table (opponents, game flow), the data cannot say.
 
 ## RQ3 · How quickly should a model adapt?
 
@@ -152,8 +186,10 @@ hero won against these archetypes (the baseline from 21 to 84 bb/100), so the si
 ## Failed or negative results, in one place
 
 * Shared hidden states lose to individual statistics on real players (H2), and forgetting never helped (H3). On the
-  second stake the HMM alone was again no better than per-player statistics (+0.0013, CI −0.0045 to +0.0071).
-* A fixed player type adds almost nothing on top of a player's own statistics (post-hoc decomposition of the hybrid).
+  second stake the HMM alone was again no better than per-player statistics (+0.0013, CI −0.0045 to +0.0071, and
+  −0.0008, CI −0.0062 to +0.0043, on its later weeks).
+* Most of the hybrid's gain does not need the state to change (H9): one fixed state per player keeps 69% of it. This
+  overturned my post-hoc reading of the decomposition, and the explanation of why forgetting failed that rested on it.
 * Exploitation gains in simulation were real on average but not reliable per opponent (H5a), and dynamics did not improve
   exploitation (H5b).
 * Deviation transfer over-fits.
@@ -183,6 +219,8 @@ hero won against these archetypes (the baseline from 21 to 84 bb/100), so the si
 8. **H6 post-hoc checks.** The per-player sign test, the leave-one-player-out range and the decomposition (also added to
    EXP-HYBRID) were written after the H6 result was known (commit `0baaca8`). The re-run at that commit reproduced the
    first run's ρ grid, comparisons and state tables byte for byte.
+9. **H7-H9.** None. The record was produced by the plan's commit (`088d119`) with unmodified code; the output as first
+   run is commit `53374a0`. The thresholds were set with the 1-6 July reference values in view, as the plan records.
 
 ## Reproducibility
 
@@ -194,4 +232,6 @@ and RQ5's raw match table was written in completion order (now sorted; aggregate
 
 The H6 replication alone: `python -m mindreader.datasets.phh_build --source handhq50`, then
 `python -m mindreader.experiments.replication_hybrid` (about 3 minutes); `scripts/reproduce.py` runs it as its
-`replication` step.
+`replication` step. The H7-H9 test: `python -m mindreader.experiments.replication_decomposition` (about 3 minutes;
+`--check` re-runs 1-6 July and compares every number with the H6 record), the `decomposition` step of
+`scripts/reproduce.py`.

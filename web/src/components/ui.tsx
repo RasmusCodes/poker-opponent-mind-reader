@@ -40,10 +40,14 @@ export function KindBadge({ kind }: { kind: string }) {
   return <span className={`badge ${cls}`}>{label}</span>;
 }
 
+// one verdict ("supported") or several ("H7 supported; H8 not supported"): green only if every part is supported
+const verdictClass = (part: string) =>
+  part.includes("opposite") ? "opp" : part.includes("not ") ? "no" : part.includes("supported") ? "yes" : part.includes("exploratory") ? "exp" : "no";
+
 export function Verdict({ v }: { v: string | null | undefined }) {
   if (!v) return null;
-  const s = v.toLowerCase();
-  const cls = s.startsWith("supported") || s.includes("h5a supported") ? "yes" : s.includes("opposite") ? "opp" : s.includes("exploratory") ? "exp" : "no";
+  const parts = v.toLowerCase().split(";").map((p) => verdictClass(p.trim()));
+  const cls = parts.every((c) => c === "yes") ? "yes" : parts.includes("opp") ? "opp" : parts.every((c) => c === "exp") ? "exp" : "no";
   return <span className={`verdict ${cls}`}>{v}</span>;
 }
 

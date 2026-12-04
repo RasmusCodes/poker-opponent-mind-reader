@@ -6,7 +6,8 @@ import { betaInterval } from "../engine/beta";
 interface RealData {
   player_profiles?: { player: string; stats: Record<string, Record<string, [number, number]>> }[];
   stabilisation: Row[]; cells: Row[]; reliability_curves: Row[]; model_scores: Row[]; comparisons: Row[]; hmm_states: Row[];
-  calibration: Row[]; lambda_curve: Row[]; cold_scores: Row[]; hybrid: Row[]; hybrid_decomposition?: Row[]; tilt: Row[]; tilt_comparisons: Row[];
+  calibration: Row[]; lambda_curve: Row[]; cold_scores: Row[]; hybrid: Row[]; hybrid_decomposition?: Row[]; decomposition_windows?: Row[];
+  tilt: Row[]; tilt_comparisons: Row[];
   records: Record<string, Row | null>; timelines?: { model: string; profiles: Row[]; timelines: { player: string; hands: number; t: number[]; post: number[][] }[] };
 }
 interface PluData { players: Row[]; by_street: Row[]; record: Row | null }
@@ -25,6 +26,11 @@ const VARIANT_LABEL: Record<string, string> = {
 const withCi = (v: number | null | undefined, c: number[] | null | undefined) =>
   v === null || v === undefined ? "–" : (
     <span>{signed(v, 4)}{c && <><br /><span style={{ fontSize: 11, color: "var(--muted)" }}>{signed(c[0], 4)} to {signed(c[1], 4)}</span></>}</span>
+  );
+// share of the hybrid's gain kept by a restricted variant (the full hybrid is the reference, 100% by definition)
+const withShare = (v: number | null | undefined, c: number[] | null | undefined) =>
+  v === null || v === undefined ? "–" : (
+    <span>{pct(v, 0)}<br /><span style={{ fontSize: 11, color: "var(--muted)" }}>{v === 1 ? "reference" : c ? `${pct(c[0], 0)} to ${pct(c[1], 0)}` : ""}</span></span>
   );
 
 export function RealData() {
@@ -77,8 +83,10 @@ function RealInner({ d, plu }: { d: RealData; plu: PluData | null }) {
   const profs = tl?.profiles ?? [];
   const line = tl?.timelines[player];
   const rep = d.records["REP-HYBRID-50NL"];
+  const dec = d.records["REP-DECOMP-50NL"];
   const vOrder = Object.keys(VARIANT_LABEL);
   const decomp = (d.hybrid_decomposition ?? []).slice().sort((a, b) => vOrder.indexOf(a.variant) - vOrder.indexOf(b.variant));
+  const hasJul = decomp.some((r) => r.jul_diff !== undefined && r.jul_diff !== null);
   return (
     <div>
       <h2>Real players: HandHQ PokerStars $0.10/$0.25, 6-max, July 2009</h2>
@@ -142,9 +150,17 @@ function RealInner({ d, plu }: { d: RealData; plu: PluData | null }) {
         <Panel title="Exploratory follow-ups" sub={<span>Not pre-registered. <KindBadge kind="historical-oos" /></span>}>
           <p className="ps" style={{ margin: "2px 0 6px" }}>{d.records["EXP-HYBRID"]?.headline}</p>
           <Table rows={d.hybrid} cols={[{ key: "rho", label: "ρ (state tilt)", num: true, digits: 2 }, { key: "val_log_loss", label: "validation", num: true, digits: 5 }, { key: "test_log_loss", label: "test", num: true, digits: 5 }]} />
+          <p className="ps" style={{ margin: "10px 0 6px" }}>{d.records["EXP-TILT"]?.headline}</p>
+          <Table rows={d.tilt} cols={[{ key: "condition", label: "previous hand" }, { key: "decisions", label: "decisions", num: true, digits: 0 },
+            { key: "observed_aggression", label: "bet/raise rate", num: true, render: (r) => pct(r.observed_aggression) },
+            { key: "predicted_aggression", label: "predicted", num: true, render: (r) => pct(r.predicted_aggression) },
+            { key: "mean_residual_aggression", label: "residual", num: true, render: (r) => signed(r.mean_residual_aggression, 3) }]} />
+        </Panel>
+        {(rep || dec) && (
+        <Panel title="The hybrid, tested again under its own plans" sub={<span>Pre-registered; $0.25/$0.50 hands no earlier analysis had used. <KindBadge kind="historical-oos" /></span>}>
           {rep && (
-            <div style={{ margin: "10px 0 4px", padding: "8px 10px", border: "1px solid var(--rule)", borderRadius: 8 }}>
-              <div className="ps" style={{ fontFamily: "var(--mono)", marginBottom: 4 }}>Pre-registered replication on an untouched stake ($0.25/$0.50) <Verdict v={rep.verdict} /></div>
+            <div style={{ margin: "2px 0 4px", padding: "8px 10px", border: "1px solid var(--rule)", borderRadius: 8 }}>
+              <div className="ps" style={{ fontFamily: "var(--mono)", marginBottom: 4 }}>Pre-registered replication on an untouched stake ($0.25/$0.50, 1-6 July) <Verdict v={rep.verdict} /></div>
               <div style={{ fontSize: 12.5 }}>{rep.headline}</div>
               {rep.metrics?.posthoc_players_better !== undefined && (
                 <div className="ps" style={{ marginTop: 4 }}>
@@ -156,24 +172,51 @@ function RealInner({ d, plu }: { d: RealData; plu: PluData | null }) {
               )}
             </div>
           )}
-          {decomp.length > 0 && (
-            <>
-              <p className="ps" style={{ margin: "10px 0 6px" }}>
-                Where the gain comes from (post-hoc): the same hybrid with the state belief restricted. Difference from the static
-                model in nats per decision, test days, 95% cluster-bootstrap interval; negative is better.
-              </p>
-              <Table rows={decomp} cols={[{ key: "variant", label: "the state belief uses", render: (r) => VARIANT_LABEL[r.variant] ?? r.variant },
-                { key: "nl25_diff", label: "$0.10/$0.25", num: true, render: (r) => withCi(r.nl25_diff, r.nl25_ci) },
-                { key: "nl50_diff", label: "$0.25/$0.50", num: true, render: (r) => withCi(r.nl50_diff, r.nl50_ci) }]} />
-            </>
+          {dec && (
+            <div style={{ margin: "10px 0 4px", padding: "8px 10px", border: "1px solid var(--rule)", borderRadius: 8 }}>
+              <div className="ps" style={{ fontFamily: "var(--mono)", marginBottom: 4 }}>Pre-registered test of where the gain comes from ($0.25/$0.50, 7-18 July)</div>
+              <div style={{ fontSize: 12.5 }}>{dec.headline}</div>
+              <div className="tags" style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {["H7", "H8", "H9"].map((h) => <span key={h}><span className="badge">{h}</span> <Verdict v={dec.metrics?.[h]} /></span>)}
+              </div>
+              <div className="ps" style={{ marginTop: 4 }}>
+                H7: the hybrid beats the static model again (interval below zero, at least 0.002). H8: earlier hands alone keep at
+                least three quarters of the gain (lower end of the 95% interval). H9: switching beats one fixed state per player, and
+                at least half of the gain needs it. Two 6-day windows with the H6 rules: {dec.metrics?.players} players
+                ({dec.metrics?.players_in_both_windows} in both), {fmt(dec.metrics?.test_decisions ?? null, 0)} test decisions.
+              </div>
+              <div className="ps" style={{ marginTop: 4 }}>
+                Reading: the gain comes from the player's earlier hands, not the cards of the current hand. Switching adds a real
+                but smaller part ({typeof dec.metrics?.switching_minus_fixed === "number" ? signed(dec.metrics.switching_minus_fixed, 4) : "–"}); {pct(dec.metrics?.share_fixed_type ?? null, 0)} of
+                the gain remains with one fixed state per player, so most of it is a better estimate of how each player plays
+                across situations, not a state that comes and goes. That overturned my post-hoc reading of the table below.
+              </div>
+            </div>
           )}
-          <p className="ps" style={{ margin: "10px 0 6px" }}>{d.records["EXP-TILT"]?.headline}</p>
-          <Table rows={d.tilt} cols={[{ key: "condition", label: "previous hand" }, { key: "decisions", label: "decisions", num: true, digits: 0 },
-            { key: "observed_aggression", label: "bet/raise rate", num: true, render: (r) => pct(r.observed_aggression) },
-            { key: "predicted_aggression", label: "predicted", num: true, render: (r) => pct(r.predicted_aggression) },
-            { key: "mean_residual_aggression", label: "residual", num: true, render: (r) => signed(r.mean_residual_aggression, 3) }]} />
         </Panel>
+        )}
       </div>
+      {decomp.length > 0 && (
+        <div style={{ marginTop: 14 }}>
+          <Panel title="Where the hybrid's gain comes from" sub={<span>The same hybrid with the state belief restricted. Difference from the static model
+            in nats per decision, 95% cluster-bootstrap interval; negative is better. The first two columns (test days 5-6 July) were computed
+            after the H6 result was known{hasJul ? "; the third is their pre-registered re-test on later hands of the second stake (H8, H9)" : ""}.</span>}>
+            <Table rows={decomp} cols={[{ key: "variant", label: "the state belief uses", render: (r) => VARIANT_LABEL[r.variant] ?? r.variant },
+              { key: "nl25_diff", label: "$0.10/$0.25, 5-6 July", num: true, render: (r) => withCi(r.nl25_diff, r.nl25_ci) },
+              { key: "nl50_diff", label: "$0.25/$0.50, 5-6 July", num: true, render: (r) => withCi(r.nl50_diff, r.nl50_ci) },
+              ...(hasJul ? [{ key: "jul_diff", label: "$0.25/$0.50, 7-18 July", num: true, render: (r: Row) => withCi(r.jul_diff, r.jul_ci) },
+                { key: "jul_share", label: "share of the gain kept, 7-18 July", num: true, render: (r: Row) => withShare(r.jul_share, r.jul_share_ci) }] : [])]} />
+            {(d.decomposition_windows ?? []).length > 0 && (
+              <TableView rows={d.decomposition_windows ?? []} label="Each window on its own, and one long 7-20 July window (secondary)" cols={[
+                { key: "window", label: "window" },
+                { key: "variant", label: "the state belief uses", render: (r) => VARIANT_LABEL[r.variant] ?? r.variant },
+                { key: "mean_diff", label: "minus static", num: true, render: (r) => withCi(r.mean_diff, r.ci95) },
+                { key: "share_of_gain", label: "share of the gain kept", num: true, render: (r) => withShare(r.share_of_gain, r.share_ci95) },
+                { key: "players", label: "players", num: true, digits: 0 }]} />
+            )}
+          </Panel>
+        </div>
+      )}
 
       <h3>The hidden states the HMM found in real players</h3>
       <div className="grid g2">

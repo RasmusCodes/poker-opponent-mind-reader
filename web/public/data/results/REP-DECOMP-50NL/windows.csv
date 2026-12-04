@@ -1,0 +1,4 @@
+window,first_day,last_day,train_validation_test_days,warm_players,eligible,hmm_players,hmm_decisions,test_decisions,hmm_fit_iterations
+W2,7,12,"[3, 1, 2]",43,43,374,240143,37156,40
+W3,13,18,"[3, 1, 2]",42,42,417,262281,33653,40
+L,7,20,"[7, 1, 6]",179,179,600,478974,194098,40

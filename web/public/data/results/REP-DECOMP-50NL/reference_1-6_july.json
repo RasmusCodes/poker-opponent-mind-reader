@@ -1,0 +1,109 @@
+{
+ "what": "H7-H9 statistics on 1-6 July (the H6 window, already analysed), computed while writing docs/PREREGISTRATION_DECOMPOSITION.md, before any model was fitted on 7-20 July",
+ "reproduces_H6_exactly": true,
+ "max_abs_diff_vs_H6_record": 0.0,
+ "players": 33,
+ "test_decisions": 26739,
+ "variants": [
+  {
+   "window": "1-6 July",
+   "variant": "switching",
+   "test_log_loss": 0.5863471068743622,
+   "mean_diff": -0.008499286101161444,
+   "ci95": [
+    -0.011588669597070599,
+    -0.005543237388320945
+   ],
+   "p_value": 0.0005,
+   "share_of_gain": 1.0,
+   "share_ci95": [
+    1.0,
+    1.0
+   ],
+   "players": 33,
+   "decisions": 26739
+  },
+  {
+   "window": "1-6 July",
+   "variant": "across_hands_only",
+   "test_log_loss": 0.5870363657472703,
+   "mean_diff": -0.00781002722825335,
+   "ci95": [
+    -0.010888745198251913,
+    -0.00490994000897054
+   ],
+   "p_value": 0.0005,
+   "share_of_gain": 0.9189039097279117,
+   "share_ci95": [
+    0.8739811759770316,
+    0.9466620471481624
+   ],
+   "players": 33,
+   "decisions": 26739
+  },
+  {
+   "window": "1-6 July",
+   "variant": "within_hand_only",
+   "test_log_loss": 0.5888787965842232,
+   "mean_diff": -0.005967596391300447,
+   "ci95": [
+    -0.00903991089974001,
+    -0.002710158021561493
+   ],
+   "p_value": 0.005,
+   "share_of_gain": 0.7021291341733942,
+   "share_ci95": [
+    0.4220339940841312,
+    0.8642941835794787
+   ],
+   "players": 33,
+   "decisions": 26739
+  },
+  {
+   "window": "1-6 July",
+   "variant": "fixed_type",
+   "test_log_loss": 0.5912712513936862,
+   "mean_diff": -0.003575141581837385,
+   "ci95": [
+    -0.0067437843210942745,
+    -0.000555934795584183
+   ],
+   "p_value": 0.022,
+   "share_of_gain": 0.42064022075322716,
+   "share_ci95": [
+    0.09374443951118723,
+    0.6385994559176168
+   ],
+   "players": 33,
+   "decisions": 26739
+  }
+ ],
+ "switching_minus_fixed": {
+  "mean_diff": -0.004924144519324063,
+  "ci95": [
+   -0.006947428109804528,
+   -0.0031957774352796855
+  ],
+  "p_value": 0.0005,
+  "p_floor": 0.0005,
+  "players": 33,
+  "decisions": 26739
+ },
+ "switching_minus_across": {
+  "mean_diff": -0.0006892588729080937,
+  "ci95": [
+   -0.0008631623194372772,
+   -0.0005129369098240856
+  ],
+  "p_value": 0.0005,
+  "p_floor": 0.0005,
+  "players": 33,
+  "decisions": 26739
+ },
+ "verdicts_if_these_were_the_test_data": {
+  "H7": "supported",
+  "H8": "supported",
+  "H9": "supported",
+  "share_needing_switching": 0.5793597792467728
+ }
+}

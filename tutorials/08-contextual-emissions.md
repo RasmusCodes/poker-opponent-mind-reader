@@ -73,6 +73,8 @@ continuum, not six types. An exploratory hybrid in which the HMM's states *tilt 
 (E ∝ p_static · (θ_s/θ_pop)^ρ) improved on the static model by 0.003 nats per decision (EXP-HYBRID). It was chosen
 after the pre-registered results were known, so it was tested again under its own pre-registration on a stake the
 project had never touched, PokerStars $0.25/$0.50, and held: 0.0085 better (95% CI 0.0055 to 0.0116, 33 players;
-REP-HYBRID-50NL). Restricting what informs the state shows where the gain comes from: almost all of it survives when
-only the player's earlier hands inform the state, and little survives with one fixed state per player. The states track
-deviations from a player's long-run statistics that last a while and then change, not the cards of the current hand.
+REP-HYBRID-50NL). Restricting what informs the state shows where the gain comes from, and a third pre-registered test
+on that stake's later weeks checked it (REP-DECOMP-50NL): 94% of the gain survives when only the player's earlier hands
+inform the state, so it is not the cards of the current hand; and 69% survives with one fixed state per player, so most
+of it is the shared states pooling what a player does across situations, a better estimate of their fixed tendencies.
+Letting the state change adds the remaining third.
