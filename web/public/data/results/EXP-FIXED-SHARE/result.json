@@ -1,0 +1,186 @@
+{
+ "schema": "mindreader-results/1",
+ "experiment_id": "EXP-FIXED-SHARE",
+ "title": "Exploratory: why one fixed state per player kept less of the hybrid's gain at $0.10/$0.25",
+ "research_question": "RQ2",
+ "data_kind": "historical-oos",
+ "created": "2026-12-05T15:27:09+00:00",
+ "package_version": "1.0.0",
+ "model_version": "mindreader-models/1.0",
+ "git_commit": "2b33242",
+ "git_dirty": false,
+ "seeds": [
+  20261129,
+  20261204,
+  20090718,
+  20261205
+ ],
+ "config": {
+  "pre_registered": false,
+  "designed": "5 December 2026, after the H7-H9 result was known; all checks chosen before any was run",
+  "settings": {
+   "$0.10/$0.25, 5-6 July": "EXP-HYBRID cohort (300 players), test 5-6 July, the main study's HMM (RQ2-REAL)",
+   "$0.25/$0.50, 5-6 July": "H6 cohort (33 players), test 5-6 July, HMM refitted with the H6 seed",
+   "$0.25/$0.50, 7-18 July": "H7-H9 cohorts (75 players, 7-12 and 13-18 July pooled), each window's HMM"
+  },
+  "rho": 0.5,
+  "rho_grid": [
+   0.25,
+   0.5,
+   1.0
+  ],
+  "thinning": [
+   [
+    0.4,
+    0
+   ],
+   [
+    0.4,
+    1
+   ],
+   [
+    0.2,
+    0
+   ],
+   [
+    0.2,
+    1
+   ]
+  ],
+  "thinning_seed": 20261205,
+  "em_seed_offsets": [
+   1,
+   2
+  ],
+  "bootstrap": "2000 player resamples with each setting's study seed (20261129, 20261204, 20090718)",
+  "parts": {
+   "base25": {
+    "git_commit": "31cd27f",
+    "git_dirty": false,
+    "seconds": 471.9
+   },
+   "swap25": {
+    "git_commit": "31cd27f",
+    "git_dirty": false,
+    "seconds": 205.5
+   },
+   "thin25": {
+    "git_commit": "31cd27f",
+    "git_dirty": false,
+    "seconds": 304.0
+   },
+   "seeds25": {
+    "git_commit": "31cd27f",
+    "git_dirty": false,
+    "seconds": 1028.8
+   },
+   "types25": {
+    "git_commit": "31cd27f",
+    "git_dirty": false,
+    "seconds": 525.4
+   },
+   "stake50": {
+    "git_commit": "31cd27f",
+    "git_dirty": false,
+    "seconds": 816.0
+   }
+  }
+ },
+ "data_provenance": {
+  "handhq_0.10_0.25": {
+   "dataset": "phh-dataset/handhq",
+   "upstream": "https://github.com/uoftcprg/phh-dataset",
+   "upstream_commit": "e47fbd5816372360bade4de5d712346fe1bb70f6",
+   "licence": "MIT (phh-dataset)",
+   "filter": "6-max tables only",
+   "hands_kept": 1790777,
+   "built": "2026-12-02T09:25:48"
+  },
+  "handhq_0.25_0.50": {
+   "dataset": "phh-dataset/handhq50",
+   "upstream": "https://github.com/uoftcprg/phh-dataset",
+   "upstream_commit": "e47fbd5816372360bade4de5d712346fe1bb70f6",
+   "licence": "MIT (phh-dataset)",
+   "filter": "6-max tables only",
+   "hands_kept": 394679,
+   "built": "2026-12-03T19:40:47"
+  }
+ },
+ "metrics": {
+  "share_fixed_25": 0.1760662276626154,
+  "share_fixed_25_ci_lo": -0.08675173819042319,
+  "share_fixed_25_ci_hi": 0.3744589523223141,
+  "share_fixed_w1": 0.42064022075322716,
+  "share_fixed_w1_ci_lo": 0.09374443951118723,
+  "share_fixed_w1_ci_hi": 0.6385994559176168,
+  "share_fixed_w23": 0.6909006760298527,
+  "share_fixed_w23_ci_lo": 0.5353566794975833,
+  "share_fixed_w23_ci_hi": 0.8101231682686183,
+  "hybrid_minus_static_25": -0.0031521959824945232,
+  "pooling_25": -0.0005549952554910624,
+  "switching_25": -0.0025972007270034622,
+  "hybrid_minus_static_w1": -0.008499286101161444,
+  "pooling_w1": -0.003575141581837385,
+  "switching_w1": -0.004924144519324063,
+  "hybrid_minus_static_w23": -0.008224785276329557,
+  "pooling_w23": -0.005682509707616469,
+  "switching_w23": -0.002542275568713087,
+  "share_diff_25_minus_w23": -0.5148344483672374,
+  "share_diff_25_minus_w23_ci_lo": -0.8039117986633351,
+  "share_diff_25_minus_w23_ci_hi": -0.2522076837228582,
+  "pooling_diff_25_minus_w23": 0.005127514452125407,
+  "pooling_diff_25_minus_w23_ci_lo": 0.0025761576743841613,
+  "pooling_diff_25_minus_w23_ci_hi": 0.007691106851612204,
+  "switching_diff_25_minus_w23": -5.492515829037424e-05,
+  "switching_diff_25_minus_w23_ci_lo": -0.0011252055937764254,
+  "switching_diff_25_minus_w23_ci_hi": 0.000984499713954707,
+  "share_diff_25_minus_w1": -0.24457399309061176,
+  "share_diff_25_minus_w1_ci_lo": -0.597405615307764,
+  "share_diff_25_minus_w1_ci_hi": 0.13721792836290547,
+  "swap_share_25_players_w1_hmm": -3.47561308616671,
+  "swap_share_w1_players_25_hmm": 0.9249880658814842,
+  "swap_share_w23_players_25_hmm": 0.930855779430489,
+  "swap_hybrid_25_players_w1_hmm": -0.0009527402903230555,
+  "swap_pooling_25_players_w1_hmm": 0.0033113566207650822,
+  "rho_fixed_chosen_25": 0.25,
+  "thin40_share_mean": 0.7002044456246659,
+  "thin20_share_mean": 0.8697056129826393,
+  "thin40_pooling_mean": -0.004580258519632115,
+  "thin20_pooling_mean": -0.008917520366658228,
+  "seed_share_25_min": -0.2594351309523691,
+  "seed_share_25_max": 0.2088645452747515,
+  "seed_share_w23_min": 0.6889127164785327,
+  "seed_share_w23_max": 0.7406076327127334,
+  "rho_share_25": 0.7793703826310562,
+  "rho_share_w23": 0.8369254370682213,
+  "types_share_25": 0.3252627784005833,
+  "types_share_w1": 0.7936213844394554,
+  "types_share_w23": 0.7359931804132774,
+  "history_25_third1_share": 0.41499748466978104,
+  "history_25_third2_share": 0.3478148649521372,
+  "history_25_third3_share": -0.09972048319884658,
+  "history_25_third1_pooling": -0.0020590859753997224,
+  "history_25_third2_pooling": -0.0011536896670695925,
+  "history_25_third3_pooling": 0.0002455386222797041,
+  "history_w23_third1_share": 0.7741183610363552,
+  "history_w23_third2_share": 0.6579708514946945,
+  "history_w23_third3_share": 0.5442287622153338,
+  "between_player_share_25": 0.7828298185568388,
+  "between_player_share_w1": 0.6471330453771809,
+  "between_player_share_w2": 0.5287922615970647,
+  "between_player_share_w3": 0.47294942183628935,
+  "reproduction_checks_failed": 0
+ },
+ "tables": {
+  "shares": "shares.csv",
+  "stake_differences": "stake_differences.csv",
+  "by_history": "by_history.csv",
+  "per_player": "per_player.csv",
+  "states": "states.csv",
+  "state_structure": "state_structure.csv",
+  "checks": "checks.csv"
+ },
+ "headline": "Exploratory: one fixed state per player kept 18% of the hybrid's gain at $0.10/$0.25 (CI -9% to 37%) against 69% at $0.25/$0.50 (7-18 July): its pooling part was 0.0006 against 0.0057 nats per decision, the switching part 0.0026 against 0.0025. Keeping 40% of each $0.10/$0.25 player's hands gave 70%; with rho chosen on validation for the fixed type it kept 78% at $0.10/$0.25 and 84% at $0.25/$0.50.",
+ "verdict": "exploratory",
+ "notes": "Designed and run after the H7-H9 result was known; nothing here is a confirmatory test."
+}

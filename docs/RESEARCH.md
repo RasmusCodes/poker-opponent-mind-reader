@@ -2,7 +2,8 @@
 
 All numbers come from the records in `results/` (re-run end to end at commit `ab81fb0`; scores, selections and verdicts
 reproduced exactly; RQ1-REAL and EXP-TILT were regenerated at `f0abc8e` after the fixes listed under
-"Reproducibility", EXP-HYBRID at `0baaca8` with the same numbers plus a post-hoc decomposition; every record names the
+"Reproducibility", EXP-HYBRID at `0baaca8` with the same numbers plus a post-hoc decomposition, the exploratory
+EXP-FIXED-SHARE at `2b33242` from parts computed at `31cd27f`; every record names the
 commit that produced it and whether the code differed from it, `git_dirty`). Data kinds: **synthetic** (simulated opponents with known hidden
 states), **historical-oos** (real HandHQ hands, fitted on 1-3 July, selected on 4 July, scored once on 5-6 July), and
 **historical** (descriptive analysis of real hands). The plan for the real-data tests and the exploitation study was
@@ -103,7 +104,7 @@ same hybrid with the state belief restricted (difference from static, 95% CI):
 | everything so far, but no switching (one state per player) | −0.0006 (−0.0013 to +0.0002) | −0.0036 (−0.0067 to −0.0006) |
 
 At both stakes nearly all of the gain survived when only earlier hands informed the state (96% and 92% of it), so the
-hand-level state was not just absorbing the cards of the current hand. One fixed state per player kept less (19% and
+hand-level state was not just absorbing the cards of the current hand. One fixed state per player kept less (18% and
 42%), which I first read as "the gain needs the belief to move": a player's long-run statistics plus a low-dimensional
 deviation that lasts a while and then changes, which would also have explained why forgetting failed (H3). Both readings
 were then tested on new hands under a plan of their own (below). The first held; the second did not.
@@ -134,8 +135,57 @@ the validation days picked ρ = 0.5 again. At this stake the gain is now 0.0085 
 What this changes: most of the hybrid's gain is a better estimate of each player's fixed tendencies, with the shared
 states letting what a player does in one situation inform the others, and about a third of it comes from the state
 changing over time. The post-hoc reading that the gain needs a moving deviation was wrong, and the explanation of H3
-built on it loses its support. Why the fixed state kept only 19% at $0.10/$0.25 (post hoc, 5-6 July, with the main study's HMM) is not
-known. What the switching part tracks, the player or the table (opponents, game flow), the data cannot say.
+built on it loses its support. What the switching part tracks, the player or the table (opponents, game flow), the data
+cannot say. Why one fixed state kept only 18% at $0.10/$0.25 is explored next.
+
+*Exploratory (EXP-FIXED-SHARE, not pre-registered).* Why did one fixed state per player keep 18% of the gain at
+$0.10/$0.25 but 42% (1-6 July) and 69% (7-18 July) at $0.25/$0.50? The checks were designed on 5 December 2026, after
+H7-H9 were known, and all were chosen before any was run; nothing here is a confirmatory test. Every model and cohort is
+the one already tested, reproduced first (14 checks against the saved records, all passed). The share has two parts:
+pooling, what one state per player shared across situations adds over static (fixed type minus static), and switching,
+what a moving state adds on top (hybrid minus fixed type). Nats per decision, 95% intervals that resample players:
+
+| players | hybrid minus static | pooling | switching | share kept by one fixed state |
+|---|---|---|---|---|
+| $0.10/$0.25, 5-6 July (300) | −0.0032 (−0.0038 to −0.0025) | −0.0006 (−0.0013 to +0.0002) | −0.0026 (−0.0032 to −0.0021) | 18% (−9% to 37%) |
+| $0.25/$0.50, 5-6 July (33) | −0.0085 (−0.0116 to −0.0055) | −0.0036 (−0.0067 to −0.0006) | −0.0049 (−0.0069 to −0.0032) | 42% (9% to 64%) |
+| $0.25/$0.50, 7-18 July (75) | −0.0082 (−0.0106 to −0.0059) | −0.0057 (−0.0081 to −0.0034) | −0.0025 (−0.0034 to −0.0016) | 69% (54% to 81%) |
+
+Against 7-18 July the difference in share is clear, −51 points (−80 to −25), and it lies in the pooling part: at
+$0.10/$0.25 pooling is smaller by 0.0051 (0.0026 to 0.0077), while the switching parts are equal (difference −0.0001,
+−0.0011 to +0.0010). Against 1-6 July, with 33 players, the share difference is not clear (−24 points, −60 to +14); that
+window had a larger switching part (by 0.0023, 0.0005 to 0.0044).
+
+- *Longer histories, less pooling.* $0.10/$0.25 players had about twice as many decisions each before the test days
+  (median 2,079 against 940 to 1,180). Keeping a random 40% of each $0.10/$0.25 player's hands (whole hands, test days
+  included, two draws) raised the share to 69% and 71%, keeping 20% to 86% and 88%: pooling grew to −0.0045 and −0.0047,
+  then −0.0088 and −0.0091, while switching shrank a little (−0.0021 and −0.0019, then −0.0015 and −0.0012). Within each
+  stake, the third of players with the longest histories gained least from pooling: at $0.10/$0.25 −0.0021, −0.0012 and
+  +0.0002 (median 1,027, 2,079 and 5,402 decisions before the test days), on 7-18 July −0.0101, −0.0061 and −0.0020 (700,
+  1,090 and 1,815).
+- *A tilt chosen for the switching model.* ρ = 0.5 was chosen on validation for the switching hybrid and reused for the
+  fixed type. Chosen on validation for the fixed type itself (grid 0.25, 0.5, 1), it is 0.25 in all three settings, and
+  one fixed state then keeps 78% (66% to 90%) of the switching hybrid's gain at $0.10/$0.25, 86% (74% to 104%) on 1-6 July
+  and 84% (77% to 94%) on 7-18 July.
+- *Not less player-like states.* The $0.10/$0.25 states are the most player-like of the four HMMs: 78% of the variation
+  in smoothed state probabilities lies between players (65%, 53% and 47% for the three $0.25/$0.50 windows), and a state
+  lasts a median 561 hands (98 to 216).
+- *The states still matter.* With the $0.10/$0.25 states (situations matched as in the H6 transfer), one fixed state
+  keeps 92% (81% to 99%) of the gain for 1-6 July players and 93% (86% to 99%) for 7-18 July players. The other way
+  round, the 1-6 July states made the fixed type worse than static for $0.10/$0.25 players (+0.0033, +0.0025 to +0.0041),
+  so no share is meaningful there.
+- *States fitted as fixed types* (a K = 6 mixture, no switching during EM) instead of borrowed from the switching HMM: at
+  $0.10/$0.25 33% (9% to 51%) at ρ 0.5 and 80% (69% to 93%) at ρ 0.25, the validation choice; at $0.25/$0.50 79% on 1-6
+  July (ρ 0.5, the validation choice) and 81% on 7-18 July (ρ 0.25, the validation choice; 74% at ρ 0.5).
+- *The 18% is fragile.* The $0.10/$0.25 HMM refitted from two other EM seeds gave −26% and 21%, because pooling is near
+  zero there; at $0.25/$0.50 the other seeds gave 61% and 63% (1-6 July), 74% and 69% (7-18 July).
+
+Reading: the low share at $0.10/$0.25 is a small pooling part, not a large switching part. Long histories and a tilt
+chosen for the switching model both go with it, and are probably one effect: the longer a player's history, the more of
+a fixed deviation their own statistics already hold, so the same tilt adds less and over-corrects more. That mechanism
+was not tested directly. H9's verdict stands as pre-registered; with its own ρ the fixed type keeps even more (84% on 7-18
+July), so the part that needs switching is 14% to 22% of the gain in every setting rather than a third. These are post-hoc
+numbers: a fixed type with ρ set in advance would need new hands to confirm them.
 
 ## RQ3 · How quickly should a model adapt?
 
@@ -234,4 +284,6 @@ The H6 replication alone: `python -m mindreader.datasets.phh_build --source hand
 `python -m mindreader.experiments.replication_hybrid` (about 3 minutes); `scripts/reproduce.py` runs it as its
 `replication` step. The H7-H9 test: `python -m mindreader.experiments.replication_decomposition` (about 3 minutes;
 `--check` re-runs 1-6 July and compares every number with the H6 record), the `decomposition` step of
-`scripts/reproduce.py`.
+`scripts/reproduce.py`. The exploratory EXP-FIXED-SHARE: `python -m mindreader.experiments.exploratory_fixed_share`
+(about 50 minutes in one process; its six parts can run side by side with `--part`, and `--summarise` rebuilds the record
+from the cached parts after checking each part's commit stamp), the `fixedshare` step.

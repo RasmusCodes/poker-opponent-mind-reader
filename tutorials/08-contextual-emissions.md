@@ -77,4 +77,9 @@ REP-HYBRID-50NL). Restricting what informs the state shows where the gain comes 
 on that stake's later weeks checked it (REP-DECOMP-50NL): 94% of the gain survives when only the player's earlier hands
 inform the state, so it is not the cards of the current hand; and 69% survives with one fixed state per player, so most
 of it is the shared states pooling what a player does across situations, a better estimate of their fixed tendencies.
-Letting the state change adds the remaining third.
+Letting the state change adds the remaining third. At $0.10/$0.25 one fixed state had kept only 18%; an exploratory
+follow-up (EXP-FIXED-SHARE, after the test) found the pooling part small there, not the switching part large. Those
+players have longer histories, and keeping 40% of their hands raises the share to 70%; probably a long history already
+holds more of a player's fixed deviation, though that was not tested directly. And ρ = 0.5 was chosen for the switching
+model: chosen on validation for the fixed type it is 0.25, and one fixed state then keeps 78% to 86% of the gain at both
+stakes.

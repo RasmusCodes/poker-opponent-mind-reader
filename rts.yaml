@@ -2,5 +2,5 @@
 name: "Poker Opponent Mind Reader"
 category: "game_theory"
 summary: "Bayesian and hidden-Markov opponent modelling for poker: situation-conditioned HMMs, hierarchical priors and exploitation tests on 1.79M real HandHQ hands, the Pluribus hands and simulated opponents with known hidden states."
-data_sources: ["phh-dataset HandHQ PokerStars 25NL 6-max (MIT)", "phh-dataset HandHQ PokerStars 50NL 6-max, pre-registered hybrid tests only (MIT)", "phh-dataset Pluribus hands (MIT)", "synthetic opponents"]
+data_sources: ["phh-dataset HandHQ PokerStars 25NL 6-max (MIT)", "phh-dataset HandHQ PokerStars 50NL 6-max, pre-registered hybrid tests and one exploratory follow-up (MIT)", "phh-dataset Pluribus hands (MIT)", "synthetic opponents"]
 outputs: ["results/index.json", "results/rts_experiments.json", "results/*/result.json", "web/public/data/*.json"]

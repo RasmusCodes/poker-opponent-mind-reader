@@ -5,7 +5,7 @@
 | Source | What | Licence | Used for |
 |---|---|---|---|
 | [uoftcprg/phh-dataset](https://github.com/uoftcprg/phh-dataset), commit `e47fbd5` | HandHQ: anonymised online no-limit hold'em hand histories, PokerStars $0.10/$0.25 (folder `PS-2009-07-01_2009-07-23_25NLH_OBFU`, 4,379 files, 4.36M hands) | MIT | real-data studies (RQ1-RQ4) |
-| same | HandHQ PokerStars $0.25/$0.50 (folder `PS-2009-07-01_2009-07-23_50NLH_OBFU`, 1,231 files, 1.23M hands), downloaded only after the replication plan was committed | MIT | the pre-registered tests of the hybrid only: H6 (1-6 July) and H7-H9 (7-20 July) |
+| same | HandHQ PokerStars $0.25/$0.50 (folder `PS-2009-07-01_2009-07-23_50NLH_OBFU`, 1,231 files, 1.23M hands), downloaded only after the replication plan was committed | MIT | the pre-registered tests of the hybrid: H6 (1-6 July) and H7-H9 (7-20 July); after them, the exploratory EXP-FIXED-SHARE re-used the same windows |
 | same | Pluribus: the 10,000 six-handed hands of Brown & Sandholm (2019), every hole card recorded | MIT | full-information bluff/value study, replay |
 | simulation | synthetic opponents with known hidden states (`mindreader.sim`) | this repository | RQ1-RQ5 with ground truth |
 

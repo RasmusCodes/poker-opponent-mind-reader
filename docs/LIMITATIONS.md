@@ -17,7 +17,9 @@
   intervals are slightly too narrow where parents are poorly estimated.
 * The HMM's states are shared across players; per-player emission tables inside an HMM were explored only as the
   hybrid, which then replicated on a second stake (H6, H7). Most of its gain does not need the state to change (H9):
-  it comes from the states pooling a player's behaviour across situations. Its states are statistical, not
+  it comes from the states pooling a player's behaviour across situations. How much pooling adds depends on how long
+  each player's history is and on a tilt chosen for the switching model (EXP-FIXED-SHARE, exploratory, so the 78-86%
+  kept with the fixed type's own ρ is untested on new hands). Its states are statistical, not
   psychological: the part that does change over hands can track the table (who the opponents are, how the game is
   running) as much as the player's mood, and nothing in the data separates the two.
 * First-order Markov dynamics with geometric durations; no explicit tilt triggers in the real-data models.
@@ -31,8 +33,8 @@
 
 **Process**
 * A 40-player pipeline smoke test printed test-period scores before the full pre-registered run (the plan was not
-  changed afterwards). The exploratory hybrid and tilt analyses were designed after the pre-registered results were
-  known and are labelled as such.
+  changed afterwards). The exploratory hybrid, tilt and fixed-share analyses were designed after the pre-registered
+  results were known and are labelled as such.
 * The H6 analysis script was written after the replication data had been built (only counts of hands, players and
   decisions had been seen) and before any model touched them; the per-player and decomposition checks were added after
   the H6 result was known. The script as first run is commit `151a1c1`, and the re-run with the checks gave identical
