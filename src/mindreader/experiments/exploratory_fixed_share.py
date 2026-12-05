@@ -653,10 +653,18 @@ def summarise() -> dict:
         "share_diff_25_minus_w23": diffs[0]["share_fixed"], "share_diff_25_minus_w23_ci_lo": diffs[0]["share_fixed_ci95"][0],
         "share_diff_25_minus_w23_ci_hi": diffs[0]["share_fixed_ci95"][1],
         "pooling_diff_25_minus_w23": diffs[0]["fixed_minus_static"],
+        "pooling_diff_25_minus_w23_ci_lo": diffs[0]["fixed_minus_static_ci95"][0],
+        "pooling_diff_25_minus_w23_ci_hi": diffs[0]["fixed_minus_static_ci95"][1],
         "switching_diff_25_minus_w23": diffs[0]["switching_minus_fixed"],
-        "share_diff_25_minus_w1": diffs[1]["share_fixed"],
+        "switching_diff_25_minus_w23_ci_lo": diffs[0]["switching_minus_fixed_ci95"][0],
+        "switching_diff_25_minus_w23_ci_hi": diffs[0]["switching_minus_fixed_ci95"][1],
+        "share_diff_25_minus_w1": diffs[1]["share_fixed"], "share_diff_25_minus_w1_ci_lo": diffs[1]["share_fixed_ci95"][0],
+        "share_diff_25_minus_w1_ci_hi": diffs[1]["share_fixed_ci95"][1],
         "swap_share_25_players_w1_hmm": swap["25"]["share_fixed"], "swap_share_w1_players_25_hmm": swap["W1"]["share_fixed"],
         "swap_share_w23_players_25_hmm": swap["W23"]["share_fixed"],
+        "swap_hybrid_25_players_w1_hmm": swap["25"]["hybrid_minus_static"],
+        "swap_pooling_25_players_w1_hmm": swap["25"]["fixed_minus_static"],
+        "rho_fixed_chosen_25": r25,
         "thin40_share_mean": mean_share(thin40), "thin20_share_mean": mean_share(thin20),
         "thin40_pooling_mean": float(np.mean([r["fixed_minus_static"] for r in thin40])),
         "thin20_pooling_mean": float(np.mean([r["fixed_minus_static"] for r in thin20])),
@@ -692,10 +700,12 @@ def summarise() -> dict:
         data_provenance={"handhq_0.10_0.25": Bm["provenance"], "handhq_0.25_0.50": Fm["provenance"]}, oos=True,
         headline=(f"Exploratory: one fixed state per player kept {o25['share_fixed']:.0%} of the hybrid's gain at "
                   f"$0.10/$0.25 (CI {o25['share_ci95'][0]:.0%} to {o25['share_ci95'][1]:.0%}) against "
-                  f"{o23['share_fixed']:.0%} at $0.25/$0.50 (7-18 July). With the HMMs swapped it kept "
-                  f"{swap['25']['share_fixed']:.0%} of the $0.10/$0.25 players' gain and {swap['W23']['share_fixed']:.0%} "
-                  f"of the $0.25/$0.50 players'; keeping 40% of each $0.10/$0.25 player's hands gave "
-                  f"{mean_share(thin40):.0%}."),
+                  f"{o23['share_fixed']:.0%} at $0.25/$0.50 (7-18 July): its pooling part was {-o25['fixed_minus_static']:.4f} "
+                  f"against {-o23['fixed_minus_static']:.4f} nats per decision, the switching part "
+                  f"{-o25['switching_minus_fixed']:.4f} against {-o23['switching_minus_fixed']:.4f}. Keeping 40% of each "
+                  f"$0.10/$0.25 player's hands gave {mean_share(thin40):.0%}; with rho chosen on validation for the fixed "
+                  f"type it kept {rho_rows['25']['share_fixed']:.0%} at $0.10/$0.25 and {rho_rows['W23']['share_fixed']:.0%} "
+                  f"at $0.25/$0.50."),
         verdict="exploratory",
         notes=("Designed and run after the H7-H9 result was known; nothing here is a confirmatory test."
                + (f" {n_bad} reproduction check(s) failed; see checks.csv." if n_bad else "")
