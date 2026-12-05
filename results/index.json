@@ -1,5 +1,15 @@
 [
  {
+  "experiment_id": "EXP-FIXED-SHARE",
+  "title": "Exploratory: why one fixed state per player kept less of the hybrid's gain at $0.10/$0.25",
+  "research_question": "RQ2",
+  "data_kind": "historical-oos",
+  "created": "2026-12-05T15:23:44+00:00",
+  "headline": "Exploratory: one fixed state per player kept 18% of the hybrid's gain at $0.10/$0.25 (CI -9% to 37%) against 69% at $0.25/$0.50 (7-18 July). With the HMMs swapped it kept -348% of the $0.10/$0.25 players' gain and 93% of the $0.25/$0.50 players'; keeping 40% of each $0.10/$0.25 player's hands gave 70%.",
+  "verdict": "exploratory",
+  "git_commit": "31cd27f"
+ },
+ {
   "experiment_id": "EXP-HYBRID",
   "title": "Exploratory: hidden states on top of each player's own statistics",
   "research_question": "RQ2",
