@@ -130,6 +130,7 @@ def _sha256(p: Path) -> str:
 HANDHQ_FOLDERS = {
     "handhq": "PS-2009-07-01_2009-07-23_25NLH_OBFU",     # main study ($0.10/$0.25)
     "handhq50": "PS-2009-07-01_2009-07-23_50NLH_OBFU",   # replication of the hybrid model ($0.25/$0.50), see PREREGISTRATION_HYBRID.md
+    "handhq200": "PS-2009-07-01_2009-07-23_200NLH_OBFU", # the fixed type with its own tilt ($1/$2), see PREREGISTRATION_FIXED_TYPE.md
 }
 
 
@@ -185,14 +186,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--raw", default="data/raw/phh-dataset")
     ap.add_argument("--out", default="data/processed")
-    ap.add_argument("--source", choices=["handhq", "handhq50", "pluribus", "both", "all"], default="both",
-                    help="both = Pluribus + $0.10/$0.25 (main study); all = both + $0.25/$0.50 (replication)")
+    ap.add_argument("--source", choices=["handhq", "handhq50", "handhq200", "pluribus", "both", "all"], default="both",
+                    help="both = Pluribus + $0.10/$0.25 (main study); all = both + $0.25/$0.50 and $1/$2 (later tests)")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--no-strength", action="store_true")
     ap.add_argument("--limit-files", type=int)
     a = ap.parse_args(argv)
-    groups = {"both": ["pluribus", "handhq"], "all": ["pluribus", "handhq", "handhq50"]}
+    groups = {"both": ["pluribus", "handhq"], "all": ["pluribus", "handhq", "handhq50", "handhq200"]}
     for s in groups.get(a.source, [a.source]):
         m = build(Path(a.raw), Path(a.out), s, workers=a.workers, batch=a.batch, strength=not a.no_strength,
                   limit_files=a.limit_files)
