@@ -50,6 +50,16 @@
   "git_commit": "088d119"
  },
  {
+  "experiment_id": "REP-FIXED-200NL",
+  "title": "Confirmatory test of the fixed type with its own tilt ($1/$2, 1-18 July)",
+  "research_question": "RQ2",
+  "data_kind": "historical-oos",
+  "created": "2026-12-06T03:23:05+00:00",
+  "headline": "On $1/$2 hands no analysis had used: hybrid minus static -0.0048 (95% CI -0.0056 to -0.0040); with rho 0.25 one fixed state per player keeps 84% of the gain (CI 79% to 90%); fixed type rho 0.25 minus rho 0.5 -0.0017 (CI -0.0022 to -0.0012); pooling, longest minus shortest history third +0.0045 (CI +0.0024 to +0.0066).",
+  "verdict": "H10 supported; H11 supported; H12 supported; H13 supported",
+  "git_commit": "4e55018"
+ },
+ {
   "experiment_id": "REP-HYBRID-50NL",
   "title": "Confirmatory replication of the hybrid model on an untouched stake ($0.25/$0.50)",
   "research_question": "RQ2",
