@@ -10,7 +10,8 @@ opponents whose hidden states are known.
 **[Open the research terminal](https://rasmuscodes.github.io/apps/poker-mind-reader/)** · [Project page](https://rasmuscodes.github.io/projects/poker-mind-reader/) ·
 [Tutorials](tutorials/README.md) · [Findings](docs/RESEARCH.md) · [Pre-registration](docs/PREREGISTRATION.md) ·
 [Replication pre-registration](docs/PREREGISTRATION_HYBRID.md) ·
-[Decomposition pre-registration](docs/PREREGISTRATION_DECOMPOSITION.md)
+[Decomposition pre-registration](docs/PREREGISTRATION_DECOMPOSITION.md) ·
+[Fixed-type pre-registration](docs/PREREGISTRATION_FIXED_TYPE.md)
 
 ## What the data said
 
@@ -37,7 +38,7 @@ provenance). Failed hypotheses and the deviations from the pre-registration are 
 | `src/mindreader/experiments` | the studies; `registry.py` writes the result records |
 | `tutorials/` | nine derivation-first tutorials with figures of intermediate calculations |
 | `web/` | the React + TypeScript research terminal and its TypeScript engine port, checked against Python by 17 parity tests |
-| `docs/` | [pre-registration](docs/PREREGISTRATION.md), [replication pre-registration](docs/PREREGISTRATION_HYBRID.md), [decomposition pre-registration](docs/PREREGISTRATION_DECOMPOSITION.md), [findings](docs/RESEARCH.md), [data](docs/DATA.md), [architecture](docs/ARCHITECTURE.md), [APIs](docs/API.md), [schemas](docs/SCHEMAS.md), [limitations](docs/LIMITATIONS.md) |
+| `docs/` | [pre-registration](docs/PREREGISTRATION.md), [replication pre-registration](docs/PREREGISTRATION_HYBRID.md), [decomposition pre-registration](docs/PREREGISTRATION_DECOMPOSITION.md), [fixed-type pre-registration](docs/PREREGISTRATION_FIXED_TYPE.md), [findings](docs/RESEARCH.md), [data](docs/DATA.md), [architecture](docs/ARCHITECTURE.md), [APIs](docs/API.md), [schemas](docs/SCHEMAS.md), [limitations](docs/LIMITATIONS.md) |
 
 ## Quick start
 
