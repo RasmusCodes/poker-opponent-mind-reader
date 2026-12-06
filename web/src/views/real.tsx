@@ -9,6 +9,7 @@ interface RealData {
   stabilisation: Row[]; cells: Row[]; reliability_curves: Row[]; model_scores: Row[]; comparisons: Row[]; hmm_states: Row[];
   calibration: Row[]; lambda_curve: Row[]; cold_scores: Row[]; hybrid: Row[]; hybrid_decomposition?: Row[]; decomposition_windows?: Row[];
   fixed_share?: { shares: Row[]; history: Row[]; differences: Row[]; structure: Row[] };
+  fixed_type?: { comparisons: Row[]; models: Row[]; history: Row[]; windows: Row[]; rho_grid: Row[]; by_window: Row[]; structure: Row[] };
   tilt: Row[]; tilt_comparisons: Row[];
   records: Record<string, Row | null>; timelines?: { model: string; profiles: Row[]; timelines: { player: string; hands: number; t: number[]; post: number[][] }[] };
 }
@@ -183,6 +184,118 @@ function FixedSharePanel({ d }: { d: RealData }) {
   );
 }
 
+// REP-FIXED-200NL (H10-H13): the fixed type with its own tilt on a third stake, next to the exploratory values it tests
+const FT_MODEL: Record<string, string> = {
+  switching: "switching hybrid, ρ 0.5 (H10)",
+  "fixed_0.25": "one fixed state per player, ρ 0.25 (H11)",
+  fixed_type: "one fixed state per player, ρ 0.5",
+  across_hands_only: "earlier hands only, ρ 0.5",
+  within_hand_only: "this hand only, ρ 0.5",
+  hmm: "HMM alone",
+};
+const FT_RULES: [string, string][] = [
+  ["H10", "the hybrid beats the static model (interval below zero, at least 0.002)"],
+  ["H11", "with ρ 0.25 one fixed state keeps at least 75% of the gain (lower end of the interval at least 50%)"],
+  ["H12", "for the fixed type, ρ 0.25 predicts better than ρ 0.5 (interval below zero)"],
+  ["H13", "players with the longest histories gain less from pooling than those with the shortest (interval above zero)"],
+];
+
+function FixedTypePanel({ d }: { d: RealData }) {
+  const rec = d.records["REP-FIXED-200NL"];
+  const ft = d.fixed_type;
+  if (!rec || !ft) return null;
+  const m = (rec.metrics ?? {}) as Record<string, any>;
+  const gain = typeof m.ci_hi === "number" && m.ci_hi < 0;
+  const fsr = d.fixed_share?.shares ?? [];
+  const pick = (group: string, from: string) => fsr.find((r) => r.group === group && r.players_from === from);
+  const settings: { label: string; r25?: Row; r50?: Row }[] = [
+    ["$0.10/$0.25, 5-6 July", "$0.10/$0.25, 5-6 July"], ["$0.25/$0.50, 5-6 July", "$0.25/$0.50, 5-6 July"],
+    ["$0.25/$0.50, 7-18 July", "$0.25/$0.50, 7-18 July"]].map(([label, from]) => ({
+    label: `${label} (exploratory)`, r25: pick("rho chosen on validation", from), r50: pick("as tested", from) }));
+  const rows: { label: string; v25: number | null; c25: number[] | null; v50: number | null; c50: number[] | null }[] = settings.map((s) => ({
+    label: s.label, v25: s.r25?.share_fixed ?? null, c25: s.r25?.share_ci95 ?? null, v50: s.r50?.share_fixed ?? null, c50: s.r50?.share_ci95 ?? null }));
+  if (gain) rows.push({ label: "$1/$2, 1-18 July (pre-registered)", v25: m.share_fixed_rho025, c25: [m.share_ci_lo, m.share_ci_hi],
+    v50: m.share_fixed_rho05, c50: [m.share_fixed_rho05_ci_lo, m.share_fixed_rho05_ci_hi] });
+  const shown = rows.filter((r) => r.v25 !== null && r.c25);
+  const lows = shown.flatMap((r) => [r.c25?.[0] ?? 0, r.c50?.[0] ?? 0]);
+  const highs = shown.flatMap((r) => [r.c25?.[1] ?? 1, r.c50?.[1] ?? 1]);
+  const xlo = Math.max(-0.6, Math.min(0, ...lows)) - 0.05;
+  const xhi = Math.min(1.6, Math.max(1, ...highs)) + 0.05;
+  const trace = (c: { series: string[]; surface: string }, which: 25 | 50) => {
+    const color = which === 25 ? c.series[0] : c.series[1];
+    const v = shown.map((r) => (which === 25 ? r.v25 : r.v50));
+    const ci = shown.map((r) => (which === 25 ? r.c25 : r.c50) ?? [NaN, NaN]);
+    return {
+      type: "scatter", mode: "markers", name: which === 25 ? "ρ 0.25" : "ρ 0.5", y: shown.map((r) => r.label), x: v,
+      error_x: { type: "data", symmetric: false, array: v.map((x, i) => (x === null ? 0 : ci[i][1] - x)),
+        arrayminus: v.map((x, i) => (x === null ? 0 : x - ci[i][0])), color, thickness: 2, width: 0 },
+      marker: { size: 10, color, symbol: which === 25 ? "circle" : "diamond", line: { color: c.surface, width: 2 } },
+      text: ci.map((c2) => `95% CI ${pct(c2[0], 0)} to ${pct(c2[1], 0)}`),
+      hovertemplate: `%{y}, ρ ${which === 25 ? "0.25" : "0.5"}: %{x:.0%}<br>%{text}<extra></extra>`,
+    };
+  };
+  return (
+    <div style={{ marginTop: 14 }}>
+      <Panel title="The fixed type with its own tilt, on a third stake ($1/$2)" sub={<span>Pre-registered (H10-H13) before the $1/$2 hands
+        were downloaded; it tests what the exploratory analysis above suggested. <KindBadge kind="historical-oos" /></span>}>
+        <p className="ps" style={{ margin: "2px 0 6px" }}>{rec.headline}</p>
+        <div className="tags" style={{ margin: "4px 0 8px", display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {FT_RULES.map(([h]) => <span key={h}><span className="badge">{h}</span> <Verdict v={m[h]} /></span>)}
+        </div>
+        <ul className="ps" style={{ margin: "0 0 8px 18px", padding: 0 }}>
+          {FT_RULES.map(([h, rule]) => <li key={h}><b>{h}</b>: {rule}.</li>)}
+        </ul>
+        {shown.length > 0 && (
+          <>
+            <Plot height={70 + shown.length * 34} deps={[d]} data={(c) => [trace(c, 25), trace(c, 50)]}
+              layout={(c) => ({
+                xaxis: { range: [xlo, xhi], tickformat: ".0%", title: { text: "share of the hybrid's gain kept by one fixed state per player" }, zeroline: false },
+                yaxis: { type: "category", categoryorder: "array", categoryarray: shown.map((r) => r.label), autorange: "reversed", automargin: true },
+                shapes: [
+                  ...[0, 1].map((x) => ({ type: "line", x0: x, x1: x, yref: "paper", y0: 0, y1: 1, line: { color: c.axis, width: 1 } })),
+                  { type: "line", x0: 0.75, x1: 0.75, yref: "paper", y0: 0, y1: 1, line: { color: c.axis, width: 1, dash: "dot" } },
+                ],
+                margin: { l: 10, r: 18, t: 6, b: 44 }, showlegend: false, hovermode: "closest",
+              })} />
+            <Legend items={[["ρ 0.25, the fixed type's own tilt (circle)", "var(--s1)"], ["ρ 0.5, borrowed from the switching hybrid (diamond)", "var(--s2)"]]} />
+            <p className="note">Dotted line: H11's 75% threshold. The exploratory rows chose ρ 0.25 on the same data they score; the $1/$2 row
+              fixed it in advance.{gain ? "" : " The $1/$2 row is not drawn: without a clear gain over static, a share of it means nothing."}</p>
+          </>
+        )}
+        <Table rows={ft.models} cols={[
+          { key: "model", label: "model", render: (r) => FT_MODEL[r.model] ?? r.model },
+          { key: "test_log_loss", label: "test log-loss", num: true, digits: 4 },
+          { key: "mean_diff", label: "minus static", num: true, render: (r) => withCi(r.mean_diff, r.ci95) },
+          { key: "share_of_gain", label: "share of the gain kept", num: true, render: (r) => (r.share_of_gain === null || r.share_of_gain === undefined ? "–" : withShare(r.share_of_gain, r.share_ci95)) }]} />
+        <TableView rows={ft.history} label="Players split into thirds by history (decisions in the window's training and validation days)" cols={[
+          { key: "rho", label: "fixed type ρ", num: true, digits: 2 }, { key: "third", label: "third", num: true, digits: 0 },
+          { key: "units", label: "player-windows", num: true, digits: 0 },
+          { key: "history_median", label: "history (median decisions)", num: true, digits: 0 },
+          { key: "pooling", label: "pooling: fixed type minus static", num: true, render: (r) => signed(r.pooling, 4) }]} />
+        <TableView rows={ft.windows} label="Windows and cohorts" cols={[
+          { key: "window", label: "window" }, { key: "days", label: "days" },
+          { key: "eligible", label: "eligible warm players", num: true, digits: 0 },
+          { key: "warm_players", label: "warm cohort", num: true, digits: 0 },
+          { key: "hmm_players", label: "HMM training players", num: true, digits: 0 },
+          { key: "test_decisions", label: "test decisions", num: true, digits: 0 }]} />
+        <TableView rows={ft.rho_grid} label="The tilt ρ on the validation and test days (secondary)" cols={[
+          { key: "model", label: "model" }, { key: "rho", label: "ρ", num: true, digits: 2 },
+          { key: "val_log_loss", label: "validation", num: true, digits: 5 }, { key: "test_log_loss", label: "test", num: true, digits: 5 }]} />
+        <TableView rows={ft.by_window} label="Each window on its own (secondary)" cols={[
+          { key: "window", label: "window" }, { key: "model", label: "model", render: (r) => FT_MODEL[r.model] ?? r.model },
+          { key: "mean_diff", label: "minus static", num: true, render: (r) => withCi(r.mean_diff, r.ci95) },
+          { key: "share_of_gain", label: "share of the gain kept", num: true, render: (r) => (r.share_of_gain === null || r.share_of_gain === undefined ? "–" : withShare(r.share_of_gain, r.share_ci95)) },
+          { key: "players", label: "players", num: true, digits: 0 }]} />
+        <TableView rows={ft.structure} label="How much of each window's state signal lies between players" cols={[
+          { key: "window", label: "window" }, { key: "players", label: "players", num: true, digits: 0 },
+          { key: "between_player_share", label: "between-player share", num: true, render: (r) => pct(r.between_player_share, 0) },
+          { key: "modal_state_share", label: "time in a player's main state", num: true, render: (r) => pct(r.modal_state_share, 0) },
+          { key: "median_expected_duration_hands", label: "median state duration (hands)", num: true, digits: 0 }]} />
+      </Panel>
+    </div>
+  );
+}
+
 function RealInner({ d, plu }: { d: RealData; plu: PluData | null }) {
   const [stat, setStat] = React.useState("vpip");
   const [player, setPlayer] = React.useState(0);
@@ -269,7 +382,7 @@ function RealInner({ d, plu }: { d: RealData; plu: PluData | null }) {
             { key: "mean_residual_aggression", label: "residual", num: true, render: (r) => signed(r.mean_residual_aggression, 3) }]} />
         </Panel>
         {(rep || dec) && (
-        <Panel title="The hybrid, tested again under its own plans" sub={<span>Pre-registered; $0.25/$0.50 hands no earlier analysis had used. <KindBadge kind="historical-oos" /></span>}>
+        <Panel title="The hybrid, tested again under its own plans" sub={<span>Pre-registered; each on hands no earlier analysis had used ($0.25/$0.50, then $1/$2). <KindBadge kind="historical-oos" /></span>}>
           {rep && (
             <div style={{ margin: "2px 0 4px", padding: "8px 10px", border: "1px solid var(--rule)", borderRadius: 8 }}>
               <div className="ps" style={{ fontFamily: "var(--mono)", marginBottom: 4 }}>Pre-registered replication on an untouched stake ($0.25/$0.50, 1-6 July) <Verdict v={rep.verdict} /></div>
@@ -305,6 +418,16 @@ function RealInner({ d, plu }: { d: RealData; plu: PluData | null }) {
               </div>
             </div>
           )}
+          {d.records["REP-FIXED-200NL"] && (
+            <div style={{ margin: "10px 0 4px", padding: "8px 10px", border: "1px solid var(--rule)", borderRadius: 8 }}>
+              <div className="ps" style={{ fontFamily: "var(--mono)", marginBottom: 4 }}>Pre-registered test on a third stake ($1/$2, 1-18 July)</div>
+              <div className="tags" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {["H10", "H11", "H12", "H13"].map((h) => <span key={h}><span className="badge">{h}</span> <Verdict v={d.records["REP-FIXED-200NL"]?.metrics?.[h]} /></span>)}
+              </div>
+              <div className="ps" style={{ marginTop: 4 }}>The hybrid on a third stake, and the fixed type with its own tilt: details in the panel below the
+                exploratory analysis.</div>
+            </div>
+          )}
         </Panel>
         )}
       </div>
@@ -330,6 +453,7 @@ function RealInner({ d, plu }: { d: RealData; plu: PluData | null }) {
         </div>
       )}
       <FixedSharePanel d={d} />
+      <FixedTypePanel d={d} />
 
       <h3>The hidden states the HMM found in real players</h3>
       <div className="grid g2">

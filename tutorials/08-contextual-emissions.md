@@ -82,4 +82,7 @@ follow-up (EXP-FIXED-SHARE, after the test) found the pooling part small there, 
 players have longer histories, and keeping 40% of their hands raises the share to 70%; probably a long history already
 holds more of a player's fixed deviation, though that was not tested directly. And ρ = 0.5 was chosen for the switching
 model: chosen on validation for the fixed type it is 0.25, and one fixed state then keeps 78% to 86% of the gain at both
-stakes.
+stakes. A fourth pre-registered test, on a third stake ($1/$2) downloaded only after its plan was published, confirmed
+both readings (REP-FIXED-200NL): the hybrid beat the static model by 0.0048 nats per decision (225 players); with
+ρ = 0.25 fixed in advance, one fixed state kept 84% of that gain (95% CI 79% to 90%) and predicted better than with
+ρ = 0.5; and the players with the longest histories gained least from the pooling.

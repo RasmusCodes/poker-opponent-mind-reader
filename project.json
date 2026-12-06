@@ -20,6 +20,7 @@
   "data_sources": [
     {"name": "HandHQ PokerStars $0.10/$0.25 6-max, 1-6 July 2009", "provider": "uoftcprg/phh-dataset", "commit": "e47fbd5", "licence": "MIT", "kind": "historical"},
     {"name": "HandHQ PokerStars $0.25/$0.50 6-max, 1-20 July 2009 (pre-registered hybrid tests H6-H9, then the exploratory EXP-FIXED-SHARE on the same windows)", "provider": "uoftcprg/phh-dataset", "commit": "e47fbd5", "licence": "MIT", "kind": "historical"},
+    {"name": "HandHQ PokerStars $1/$2 6-max, 1-18 July 2009 (pre-registered fixed-type test H10-H13)", "provider": "uoftcprg/phh-dataset", "commit": "e47fbd5", "licence": "MIT", "kind": "historical"},
     {"name": "Pluribus hands (Brown & Sandholm 2019)", "provider": "uoftcprg/phh-dataset", "commit": "e47fbd5", "licence": "MIT", "kind": "historical"},
     {"name": "synthetic opponents with known hidden states", "provider": "this repository", "kind": "synthetic"}
   ],

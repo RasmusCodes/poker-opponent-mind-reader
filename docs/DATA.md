@@ -43,6 +43,11 @@ replay issues.
   hands in both the training and the test days. The 7-20 July hands (**285,369 hands, 2,515,060 decisions**) were held
   back until the decomposition test (H7-H9) was pre-registered; it uses 7-18 July in two 6-day windows, and its secondary
   long window all of 7-20 July.
+* **$1/$2 (H10-H13).** Same build. Downloaded only after its plan was pushed (commit `4e55018`); before the test ran,
+  only these counts were looked at. 6-max tables run through 20 July (578,216 6-max hands of 1,197,459 read, 4,623,530
+  decisions; 436 "fold when checking was free"); the test uses 1-18 July: **523,827 hands, 4,192,542 decisions**, about
+  29,000 hands a day, from 12,751 players (median 43 hands; counted after the test). More regulars play here than at
+  $0.25/$0.50: 100 to 119 players per window have 300 hands in both its training and its test days.
 * 16,249 actions were "fold when checking was free"; they are recorded as folds for the betting state but are not
   decisions in the model (a fold is not a legal symbol when checking is free).
 
@@ -65,4 +70,5 @@ replay issues.
 train 1-3 July · validation 4 July · test 5-6 July (ET timestamps in the source). Cohorts are drawn with numpy seed
 20261129. The replication uses the same days on its own stake, with seed 20261204 (docs/PREREGISTRATION_HYBRID.md).
 The decomposition test shifts the same 3/1/2-day pattern to 7-12 and 13-18 July, with seed 20090718
-(docs/PREREGISTRATION_DECOMPOSITION.md).
+(docs/PREREGISTRATION_DECOMPOSITION.md). The fixed-type test applies it to 1-6, 7-12 and 13-18 July of $1/$2, with seed
+20090723 (docs/PREREGISTRATION_FIXED_TYPE.md).

@@ -7,7 +7,7 @@
 Steps and approximate times on a 2026 laptop: synthetic 12 min, exploitation 13 min (8 processes), pluribus 1 min,
 real_handhq 55 min, exploratory_real 25 min, replication (H6, $0.25/$0.50) 3 min, decomposition (H7-H9, $0.25/$0.50
 7-20 July) 3 min, fixedshare (exploratory, both stakes) 50 min in one process (its six parts can also run side by side:
-see the module), export 2 min.
+see the module), fixedtype (H10-H13, $1/$2 1-18 July) 7 min, export 2 min.
 """
 from __future__ import annotations
 
@@ -26,6 +26,7 @@ STEPS = [
     ("replication", ["-m", "mindreader.experiments.replication_hybrid"]),
     ("decomposition", ["-m", "mindreader.experiments.replication_decomposition"]),
     ("fixedshare", ["-m", "mindreader.experiments.exploratory_fixed_share"]),
+    ("fixedtype", ["-m", "mindreader.experiments.replication_fixed_type"]),
     ("export", ["-m", "mindreader.export.web"]),
 ]
 

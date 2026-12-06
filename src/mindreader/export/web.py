@@ -84,27 +84,41 @@ def _decomposition_windows() -> list[dict]:
     return [{**r, "window": label(r["window"]), "ci95": _ci(r["ci95"]), "share_ci95": _ci(r["share_ci95"])} for r in rows]
 
 
+def _with_intervals(rows: list[dict], keys: tuple) -> list[dict]:
+    """Rows with their interval columns (JSON strings in the CSVs) turned into [lo, hi] lists."""
+    out = []
+    for r in rows:
+        r = dict(r)
+        for k in keys:
+            try:
+                r[k] = _ci(r.get(k))
+            except ValueError:                       # an interval that could not be computed
+                r[k] = None
+        out.append(r)
+    return out
+
+
 def _fixed_share() -> dict:
     """EXP-FIXED-SHARE (exploratory): the fixed type's share of the hybrid's gain under each check, the differences
     between stakes, players split by history, and how much of each HMM's state signal lies between players."""
-    def parse(rows: list[dict], keys: tuple) -> list[dict]:
-        out = []
-        for r in rows:
-            r = dict(r)
-            for k in keys:
-                try:
-                    r[k] = _ci(r.get(k))
-                except ValueError:                   # an interval that could not be computed
-                    r[k] = None
-            out.append(r)
-        return out
-
     cis = ("hybrid_ci95", "fixed_ci95", "switching_minus_fixed_ci95", "share_ci95")
-    return {"shares": parse(read_table("EXP-FIXED-SHARE", "shares"), cis),
-            "history": parse(read_table("EXP-FIXED-SHARE", "by_history"), cis),
-            "differences": parse(read_table("EXP-FIXED-SHARE", "stake_differences"),
-                                 ("share_fixed_ci95", "fixed_minus_static_ci95", "switching_minus_fixed_ci95")),
+    return {"shares": _with_intervals(read_table("EXP-FIXED-SHARE", "shares"), cis),
+            "history": _with_intervals(read_table("EXP-FIXED-SHARE", "by_history"), cis),
+            "differences": _with_intervals(read_table("EXP-FIXED-SHARE", "stake_differences"),
+                                           ("share_fixed_ci95", "fixed_minus_static_ci95", "switching_minus_fixed_ci95")),
             "structure": read_table("EXP-FIXED-SHARE", "state_structure")}
+
+
+def _fixed_type() -> dict:
+    """REP-FIXED-200NL (H10-H13, pre-registered, $1/$2): each model against static, the history thirds, the windows,
+    the tilt grid, each window alone and how much of each window's state signal lies between players."""
+    exp = "REP-FIXED-200NL"
+    return {"comparisons": _with_intervals(read_table(exp, "comparisons"), ("ci95",)),
+            "models": _with_intervals(read_table(exp, "models"), ("ci95", "share_ci95")),
+            "history": read_table(exp, "history"), "windows": read_table(exp, "windows"),
+            "rho_grid": read_table(exp, "rho_grid"),
+            "by_window": _with_intervals(read_table(exp, "by_window"), ("ci95", "share_ci95")),
+            "structure": read_table(exp, "state_structure")}
 
 
 def _stamp() -> dict:
@@ -154,7 +168,7 @@ def export_meta() -> None:
                                            "created", "git_commit", "metrics", "tables", "config", "seeds",
                                            "data_provenance", "notes")})
     prov = {}
-    for src in ("handhq", "handhq50", "pluribus"):
+    for src in ("handhq", "handhq50", "handhq200", "pluribus"):
         p = ROOT / "data" / "processed" / src / "manifest.json"
         if p.exists():
             m = json.loads(p.read_text(encoding="utf-8"))
@@ -244,11 +258,12 @@ def export_results() -> None:
         "hmm_states": read_table("RQ2-REAL", "hmm_states"), "calibration": read_table("RQ2-REAL", "calibration"),
         "lambda_curve": read_table("RQ3-REAL", "lambda_curve"), "cold_scores": read_table("RQ4-REAL", "cold_scores"),
         "hybrid": read_table("EXP-HYBRID", "rho_grid"), "hybrid_decomposition": _hybrid_decomposition(),
-        "decomposition_windows": _decomposition_windows(), "fixed_share": _fixed_share(),
+        "decomposition_windows": _decomposition_windows(), "fixed_share": _fixed_share(), "fixed_type": _fixed_type(),
         "tilt": read_table("EXP-TILT", "residual_aggression"),
         "tilt_comparisons": read_table("EXP-TILT", "comparisons"),
         "records": {k: read_result(k) for k in ("RQ1-REAL", "RQ2-REAL", "RQ3-REAL", "RQ4-REAL", "EXP-HYBRID", "EXP-TILT",
-                                                 "REP-HYBRID-50NL", "REP-DECOMP-50NL", "EXP-FIXED-SHARE")},
+                                                 "REP-HYBRID-50NL", "REP-DECOMP-50NL", "EXP-FIXED-SHARE",
+                                                 "REP-FIXED-200NL")},
     }
     tl = RESULTS / "RQ2-REAL" / "timelines.json"
     if tl.exists():

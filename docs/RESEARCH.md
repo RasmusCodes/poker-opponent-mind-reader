@@ -11,7 +11,9 @@ committed before they were run: [PREREGISTRATION.md](PREREGISTRATION.md) (commit
 exploratory gain (H6) has its own plan, committed before its data were downloaded:
 [PREREGISTRATION_HYBRID.md](PREREGISTRATION_HYBRID.md) (commit `09f21fa`). So does the test of where that gain comes from
 (H7-H9), committed before any model was fitted on its hands:
-[PREREGISTRATION_DECOMPOSITION.md](PREREGISTRATION_DECOMPOSITION.md) (commit `088d119`).
+[PREREGISTRATION_DECOMPOSITION.md](PREREGISTRATION_DECOMPOSITION.md) (commit `088d119`). The test of what the exploratory
+EXP-FIXED-SHARE suggested (H10-H13) was committed and pushed before its stake, $1/$2, was downloaded:
+[PREREGISTRATION_FIXED_TYPE.md](PREREGISTRATION_FIXED_TYPE.md) (commit `4e55018`).
 
 ## Pre-registered hypotheses
 
@@ -27,10 +29,15 @@ exploratory gain (H6) has its own plan, committed before its data were downloade
 | H7 | On later hands of that stake (7-18 July, two windows with the H6 rules), the hybrid beats the static model again, by at least 0.002 | −0.0082 (95% CI −0.0106 to −0.0059) on 70,809 decisions from 75 players | **supported** |
 | H8 | The player's earlier hands alone keep at least three quarters of the hybrid's gain (lower end of the 95% interval) | 94% (92% to 96%) | **supported** |
 | H9 | Most of the gain needs the state to change: switching beats one fixed state per player, which keeps at most half of the gain | switching better by 0.0025 (CI 0.0016 to 0.0034), but the fixed state keeps 69% (54% to 81%) | **not supported** |
+| H10 | On a third untouched stake ($1/$2, 1-18 July, three windows with the H6 rules), the hybrid (ρ = 0.5) beats the static model by at least 0.002 | −0.0048 (95% CI −0.0056 to −0.0040) on 475,219 decisions from 225 players | **supported** |
+| H11 | With its own tilt (ρ = 0.25, fixed in advance), one fixed state per player keeps at least 75% of the hybrid's gain, with the lower end of the interval at least 50% | 84% (79% to 90%) | **supported** |
+| H12 | The fixed type predicts better with ρ = 0.25 than with ρ = 0.5 | −0.0017 (CI −0.0022 to −0.0012) | **supported** |
+| H13 | Players with longer histories gain less from the fixed type's pooling: the longest-history third minus the shortest is above zero | +0.0045 (CI +0.0024 to +0.0066); thirds −0.0051, −0.0031, −0.0007 | **supported** |
 
 (Bootstrap p-values cannot resolve below 1/2,000 = 0.0005; four tests, so Holm's smallest adjusted value is 0.002. H6 is
 a single test under its own plan, so no adjustment applies; its p-value is at the floor. H7-H9 make three different
-claims under a third plan and get a verdict each, without adjustment.)
+claims under a third plan and get a verdict each, without adjustment; so do H10-H13 under a fourth, where H11-H13 could
+be read only because H10's interval lay below zero.)
 
 ## RQ1 · How many observations are needed?
 
@@ -187,6 +194,51 @@ was not tested directly. H9's verdict stands as pre-registered; with its own ρ 
 July), so the part that needs switching is 14% to 22% of the gain in every setting rather than a third. These are post-hoc
 numbers: a fixed type with ρ set in advance would need new hands to confirm them.
 
+*Confirmatory test of the fixed type with its own tilt (REP-FIXED-200NL, H10-H13).* The plan
+([PREREGISTRATION_FIXED_TYPE.md](PREREGISTRATION_FIXED_TYPE.md)) was committed and pushed before its stake was
+downloaded; its code first reproduced REP-DECOMP-50NL and EXP-FIXED-SHARE on 7-18 July (18 checks, exact). PokerStars
+$1/$2, 1-18 July, in three 6-day windows with the H6 rules; the switching hybrid at ρ = 0.5 and the fixed type at
+ρ = 0.25, both fixed in advance; one seed. This stake has many more regulars than $0.25/$0.50: 119, 100 and 118 players
+qualified in the three windows, 225 in all (85 in more than one), with 475,219 test decisions; 9 of them also played
+$0.25/$0.50 and 3 $0.10/$0.25. Nats per decision, 95% intervals that resample players:
+
+| model on $1/$2, 1-18 July (225 players) | minus static | share of the hybrid's gain kept |
+|---|---|---|
+| switching hybrid, ρ 0.5 (H10) | −0.0048 (−0.0056 to −0.0040) | 100% |
+| earlier hands only, ρ 0.5 | −0.0045 (−0.0053 to −0.0037) | 93% (91% to 94%) |
+| this hand only, ρ 0.5 | −0.0013 (−0.0024 to +0.0003) | 28% (−7% to 47%) |
+| one fixed state per player, ρ 0.5 | −0.0023 (−0.0033 to −0.0014) | 48% (33% to 60%) |
+| **one fixed state per player, ρ 0.25 (H11)** | **−0.0040 (−0.0046 to −0.0035)** | **84% (79% to 90%)** |
+| HMM alone | +0.0048 (+0.0017 to +0.0081) | |
+
+All four hypotheses are supported. The hybrid beat the static model on a third stake (H10), its third pre-registered
+confirmation: 192 of the 225 players were predicted better (exact sign test p = 2 × 10⁻²⁸), and leaving out any one
+player keeps the difference between −0.0050 and −0.0047. With its own tilt, one fixed state per player keeps 84% of the
+gain (H11), inside the exploratory 78% to 86%; with the borrowed ρ = 0.5 it keeps 48%, between the 18% of $0.10/$0.25
+and the 42% to 69% of $0.25/$0.50. The lighter tilt is better for the fixed type (H12), with an interval well clear of
+zero where the exploratory one had only just excluded it, and the validation days chose ρ = 0.25 for the fixed type and
+0.5 for the switching hybrid once more. Pooling shrinks as history grows (H13): at ρ = 0.5 the thirds with a median 824,
+1,663 and 3,738 decisions before the test days gained −0.0051, −0.0031 and −0.0007; at ρ = 0.25 they gained −0.0059,
+−0.0046 and −0.0029.
+
+Secondary analyses: each window alone meets the H10-H12 rules. H13's rule is met in 1-6 and 7-12 July (+0.0060 and
++0.0062) but not in 13-18 July (+0.0014, CI −0.0020 to +0.0050), where the middle third gained most. Switching adds
+−0.0008 (−0.0011 to −0.0004) on top of the fixed type at ρ = 0.25, so 16% of the gain needs a state that changes (14% to
+22% in the exploratory settings). Earlier hands alone keep 93% of the gain (H8's statistic on a third stake). The states
+are player-like again: 69%, 77% and 73% of the variation in smoothed state probabilities lies between players, and a
+state lasts a median 228 to 412 hands. The HMM alone was worse than the static model (+0.0048, CI +0.0017 to +0.0081),
+H2's direction, now with an interval clear of zero.
+
+What this changes: the reading drawn from EXP-FIXED-SHARE now rests on hands that played no part in it. Most of the
+hybrid's gain is a better estimate of each player's fixed tendencies, the shared states letting what a player does in
+one situation inform the others; with a tilt chosen for that job, one fixed state keeps about five sixths of the gain,
+and about a sixth needs a state that changes. How much the pooling adds depends on how much history a player has, and
+for the players with the longest histories it adds almost nothing at ρ = 0.5. The three stakes line up the same way: a
+player's median history before the test days was 2,079 decisions at $0.10/$0.25, 1,652 at $1/$2 and 940 to 1,180 at
+$0.25/$0.50, and the hybrid's gain was 0.0032, 0.0048 and 0.0082 to 0.0085, its pooling part at ρ = 0.5 −0.0006, −0.0023
+and −0.0036 to −0.0057. Three stakes differ in more than history, so that is a pattern, not a test. And H13 is an
+association across players, not the mechanism: long histories go with whatever else marks high-volume regulars.
+
 ## RQ3 · How quickly should a model adapt?
 
 *Synthetic (RQ3-SYN).* The best fixed forgetting factor tracked the regime length: λ* = 0.80 (20-hand regimes), 0.90
@@ -237,7 +289,7 @@ hero won against these archetypes (the baseline from 21 to 84 bb/100), so the si
 
 * Shared hidden states lose to individual statistics on real players (H2), and forgetting never helped (H3). On the
   second stake the HMM alone was again no better than per-player statistics (+0.0013, CI −0.0045 to +0.0071, and
-  −0.0008, CI −0.0062 to +0.0043, on its later weeks).
+  −0.0008, CI −0.0062 to +0.0043, on its later weeks); on the third it was worse (+0.0048, CI +0.0017 to +0.0081).
 * Most of the hybrid's gain does not need the state to change (H9): one fixed state per player keeps 69% of it. This
   overturned my post-hoc reading of the decomposition, and the explanation of why forgetting failed that rested on it.
 * Exploitation gains in simulation were real on average but not reliable per opponent (H5a), and dynamics did not improve
@@ -271,6 +323,10 @@ hero won against these archetypes (the baseline from 21 to 84 bb/100), so the si
    first run's ρ grid, comparisons and state tables byte for byte.
 9. **H7-H9.** None. The record was produced by the plan's commit (`088d119`) with unmodified code; the output as first
    run is commit `53374a0`. The thresholds were set with the 1-6 July reference values in view, as the plan records.
+10. **H10-H13.** None. The record was produced by the plan's commit (`4e55018`) with unmodified code, and every window
+    was computed by that commit; the output as first run is commit `db95365`. Before the test only the build's counts
+    (files, hands, decisions, dates) were looked at. The thresholds were set with the exploratory values and the 7-18 July
+    reference values in view, as the plan records.
 
 ## Reproducibility
 
@@ -286,4 +342,7 @@ The H6 replication alone: `python -m mindreader.datasets.phh_build --source hand
 `--check` re-runs 1-6 July and compares every number with the H6 record), the `decomposition` step of
 `scripts/reproduce.py`. The exploratory EXP-FIXED-SHARE: `python -m mindreader.experiments.exploratory_fixed_share`
 (about 50 minutes in one process; its six parts can run side by side with `--part`, and `--summarise` rebuilds the record
-from the cached parts after checking each part's commit stamp), the `fixedshare` step.
+from the cached parts after checking each part's commit stamp), the `fixedshare` step. The H10-H13 test:
+`python -m mindreader.datasets.phh_build --source handhq200`, then `python -m mindreader.experiments.replication_fixed_type`
+(about 7 minutes; `--check` first re-runs $0.25/$0.50 7-18 July and compares 18 numbers with REP-DECOMP-50NL and
+EXP-FIXED-SHARE; `--window W1 W2 W3` computes windows in separate processes), the `fixedtype` step.

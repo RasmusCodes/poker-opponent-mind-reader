@@ -1,0 +1,326 @@
+{
+ "what": "H10-H13 statistics on $0.25/$0.50 7-18 July (the H7-H9 windows, already analysed), computed while writing docs/PREREGISTRATION_FIXED_TYPE.md, before the $1/$2 hands were downloaded",
+ "reproduces_records": true,
+ "checks": [
+  {
+   "check": "REP-DECOMP-50NL static, pooled test",
+   "recorded": 0.5932474375536465,
+   "now": 0.5932474375536465,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "REP-DECOMP-50NL switching, pooled test",
+   "recorded": 0.585022652277317,
+   "now": 0.585022652277317,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "REP-DECOMP-50NL switching, W2 test",
+   "recorded": 0.5814392401494691,
+   "now": 0.5814392401494691,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "REP-DECOMP-50NL switching, W3 test",
+   "recorded": 0.5889790680804343,
+   "now": 0.5889790680804343,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "REP-DECOMP-50NL across_hands_only, pooled test",
+   "recorded": 0.5854865212805791,
+   "now": 0.5854865212805791,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "REP-DECOMP-50NL across_hands_only, W2 test",
+   "recorded": 0.5817264597002465,
+   "now": 0.5817264597002465,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "REP-DECOMP-50NL across_hands_only, W3 test",
+   "recorded": 0.5896379742885973,
+   "now": 0.5896379742885973,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "REP-DECOMP-50NL within_hand_only, pooled test",
+   "recorded": 0.5874955195722179,
+   "now": 0.5874955195722179,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "REP-DECOMP-50NL within_hand_only, W2 test",
+   "recorded": 0.5841165582185608,
+   "now": 0.5841165582185608,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "REP-DECOMP-50NL within_hand_only, W3 test",
+   "recorded": 0.5912262029602213,
+   "now": 0.5912262029602213,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "REP-DECOMP-50NL fixed_type, pooled test",
+   "recorded": 0.58756492784603,
+   "now": 0.58756492784603,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "REP-DECOMP-50NL fixed_type, W2 test",
+   "recorded": 0.5842873528450951,
+   "now": 0.5842873528450951,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "REP-DECOMP-50NL fixed_type, W3 test",
+   "recorded": 0.5911836713974141,
+   "now": 0.5911836713974141,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "EXP-FIXED-SHARE share kept by the fixed type, rho 0.25",
+   "recorded": 0.8369254370682213,
+   "now": 0.8369254370682213,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "EXP-FIXED-SHARE share kept by the fixed type, rho 0.5",
+   "recorded": 0.6909006760298527,
+   "now": 0.6909006760298527,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "EXP-FIXED-SHARE pooling, history third 1",
+   "recorded": -0.010125550378684857,
+   "now": -0.010125550378684855,
+   "abs_diff": 1.734723475976807e-18,
+   "ok": true
+  },
+  {
+   "check": "EXP-FIXED-SHARE pooling, history third 2",
+   "recorded": -0.006081719489210248,
+   "now": -0.006081719489210248,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "check": "EXP-FIXED-SHARE pooling, history third 3",
+   "recorded": -0.0020378420925276594,
+   "now": -0.0020378420925276594,
+   "abs_diff": 0.0,
+   "ok": true
+  }
+ ],
+ "players": 75,
+ "test_decisions": 70809,
+ "H10_hybrid_minus_static": {
+  "mean_diff": -0.008224785276329557,
+  "ci95": [
+   -0.01056544708238684,
+   -0.005938377140229988
+  ],
+  "p_value": 0.0005,
+  "p_floor": 0.0005,
+  "players": 75,
+  "decisions": 70809
+ },
+ "H11_share_fixed_rho0.25": {
+  "ratio": 0.8369254370682213,
+  "ci95": [
+   0.7668459194279122,
+   0.9439174696416786
+  ],
+  "den_nonpositive_share": 0.0,
+  "players": 75,
+  "decisions": 70809
+ },
+ "H12_fixed_rho0.25_minus_rho0.5": {
+  "mean_diff": -0.0012010223045679164,
+  "ci95": [
+   -0.002226966919726651,
+   -9.288325014855817e-05
+  ],
+  "p_value": 0.033,
+  "p_floor": 0.0005,
+  "players": 75,
+  "decisions": 70809
+ },
+ "H13_history": {
+  "key": "fixed_type",
+  "thirds": [
+   {
+    "third": 1,
+    "units": 30,
+    "history_min": 395,
+    "history_median": 700.5,
+    "history_max": 881,
+    "test_decisions": 20264,
+    "pooling": -0.010125550378684855
+   },
+   {
+    "third": 2,
+    "units": 27,
+    "history_min": 884,
+    "history_median": 1090.0,
+    "history_max": 1386,
+    "test_decisions": 23291,
+    "pooling": -0.006081719489210248
+   },
+   {
+    "third": 3,
+    "units": 28,
+    "history_min": 1395,
+    "history_median": 1815.0,
+    "history_max": 5582,
+    "test_decisions": 27254,
+    "pooling": -0.0020378420925276594
+   }
+  ],
+  "longest_minus_shortest": 0.008087708286157196,
+  "ci95": [
+   0.0027123756438124304,
+   0.012735211679094515
+  ],
+  "resamples_used": 2000,
+  "players": 75,
+  "units": 85
+ },
+ "share_fixed_rho0.5": {
+  "ratio": 0.6909006760298527,
+  "ci95": [
+   0.5353566794975833,
+   0.8101231682686183
+  ],
+  "den_nonpositive_share": 0.0,
+  "players": 75,
+  "decisions": 70809
+ },
+ "thirds_rho0.25": {
+  "key": "fixed_0.25",
+  "thirds": [
+   {
+    "third": 1,
+    "units": 30,
+    "history_min": 395,
+    "history_median": 700.5,
+    "history_max": 881,
+    "test_decisions": 20264,
+    "pooling": -0.010190102257899314
+   },
+   {
+    "third": 2,
+    "units": 27,
+    "history_min": 884,
+    "history_median": 1090.0,
+    "history_max": 1386,
+    "test_decisions": 23291,
+    "pooling": -0.006998283169908964
+   },
+   {
+    "third": 3,
+    "units": 28,
+    "history_min": 1395,
+    "history_median": 1815.0,
+    "history_max": 5582,
+    "test_decisions": 27254,
+    "pooling": -0.00432695284311817
+   }
+  ],
+  "longest_minus_shortest": 0.005863149414781144,
+  "ci95": [
+   0.00265888870920712,
+   0.00858938904651086
+  ],
+  "resamples_used": 2000,
+  "players": 75,
+  "units": 85
+ },
+ "switching_minus_fixed": {
+  "rho0.25": {
+   "mean_diff": -0.0013412532641451722,
+   "ci95": [
+    -0.002318633380983091,
+    -0.000348240279314575
+   ],
+   "p_value": 0.008,
+   "p_floor": 0.0005,
+   "players": 75,
+   "decisions": 70809
+  },
+  "rho0.5": {
+   "mean_diff": -0.002542275568713087,
+   "ci95": [
+    -0.0034077029222354584,
+    -0.0016374249941768014
+   ],
+   "p_value": 0.0005,
+   "p_floor": 0.0005,
+   "players": 75,
+   "decisions": 70809
+  }
+ },
+ "rho_grid": [
+  {
+   "model": "fixed type",
+   "rho": 0.25,
+   "val_log_loss": 0.5921900444863633,
+   "test_log_loss": 0.5863639055414621
+  },
+  {
+   "model": "fixed type",
+   "rho": 0.5,
+   "val_log_loss": 0.5945102654094345,
+   "test_log_loss": 0.58756492784603
+  },
+  {
+   "model": "fixed type",
+   "rho": 1.0,
+   "val_log_loss": 0.6094460427440025,
+   "test_log_loss": 0.6018331488218589
+  },
+  {
+   "model": "switching hybrid",
+   "rho": 0.25,
+   "val_log_loss": 0.5922909541177838,
+   "test_log_loss": 0.5865741457236757
+  },
+  {
+   "model": "switching hybrid",
+   "rho": 0.5,
+   "val_log_loss": 0.5919850300268586,
+   "test_log_loss": 0.585022652277317
+  },
+  {
+   "model": "switching hybrid",
+   "rho": 1.0,
+   "val_log_loss": 0.5995690866375682,
+   "test_log_loss": 0.5910074064683961
+  }
+ ],
+ "verdicts_if_these_were_the_test_data": {
+  "H10": "supported",
+  "H11": "supported",
+  "H12": "supported",
+  "H13": "supported"
+ },
+ "git_commit": "a90b168",
+ "git_dirty": false
+}
