@@ -191,8 +191,8 @@ Reading: the low share at $0.10/$0.25 is a small pooling part, not a large switc
 chosen for the switching model both go with it, and are probably one effect: the longer a player's history, the more of
 a fixed deviation their own statistics already hold, so the same tilt adds less and over-corrects more. That mechanism
 was not tested directly. H9's verdict stands as pre-registered; with its own ρ the fixed type keeps even more (84% on 7-18
-July), so the part that needs switching is 14% to 22% of the gain in every setting rather than a third. These are post-hoc
-numbers: a fixed type with ρ set in advance would need new hands to confirm them.
+July), so the part that needs switching is 14% to 22% of the gain in every setting rather than a third. These were post-hoc
+numbers, so the next test fixed ρ in advance and checked them on new hands.
 
 *Confirmatory test of the fixed type with its own tilt (REP-FIXED-200NL, H10-H13).* The plan
 ([PREREGISTRATION_FIXED_TYPE.md](PREREGISTRATION_FIXED_TYPE.md)) was committed and pushed before its stake was
