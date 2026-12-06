@@ -395,9 +395,10 @@ def check(processed: str = "data/processed", fresh: bool = False) -> dict:
     pairs += [("EXP-FIXED-SHARE share kept by the fixed type, rho 0.25", fs["rho_share_w23"], s["H11"]["ratio"]),
               ("EXP-FIXED-SHARE share kept by the fixed type, rho 0.5", fs["share_fixed_w23"],
                s["share_of_gain"]["fixed_rho0.5"]["ratio"])]
+    hist = {int(r["third"]): float(r["fixed_minus_static"]) for r in _csv(RESULTS / "EXP-FIXED-SHARE" / "by_history.csv")
+            if r["stake"] == "$0.25/$0.50, 7-18 July"}
     for r in s["H13"]["thirds"]:
-        pairs.append((f"EXP-FIXED-SHARE pooling, history third {r['third']}",
-                      fs[f"history_w23_third{r['third']}_pooling"], r["pooling"]))
+        pairs.append((f"EXP-FIXED-SHARE pooling, history third {r['third']}", hist[r["third"]], r["pooling"]))
     checks = []
     for name, rec, now in pairs:
         d = abs(float(rec) - float(now))
