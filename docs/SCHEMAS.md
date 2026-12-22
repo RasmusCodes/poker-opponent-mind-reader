@@ -25,10 +25,10 @@ Tables are plain CSV with a header row; list-valued cells (e.g. `ci95`) are JSON
 
 * `results/index.json`: one header per experiment (`experiment_id, title, research_question, data_kind, created,
   headline, verdict, git_commit`).
-* `results/rts_experiments.json`: the RTS quant terminal's SDK format (see that repository's `sdk/rts_sdk.py`):
+* `results/terminal_experiments.json`: the quant terminal's SDK format (see that repository's `sdk/terminal_sdk.py`):
   `name, metrics, logged, result_kind, hypothesis, dataset, costs, oos, verdict`. Poker opponent modelling has no
   trading costs; `costs` says so explicitly.
-* `rts.yaml` and `project.json` at the repository root describe the project for discovery.
+* `quant-terminal.yaml` and `project.json` at the repository root describe the project for discovery.
 
 ## Decision table (`data/processed/<source>/decisions-*.parquet`, not committed)
 

@@ -2,7 +2,7 @@
 
 results/<EXP_ID>/result.json   one record (schema below) + results/<EXP_ID>/*.csv tables
 results/index.json             list of all records' headers (id, title, rq, data_kind, created, headline)
-results/rts_experiments.json   the RTS quant terminal's SDK format (name, metrics, oos, result_kind, ...)
+results/terminal_experiments.json   the quant terminal's SDK format (name, metrics, oos, result_kind, ...)
 
 Record schema (``mindreader-results/1``):
     experiment_id, title, research_question, data_kind ("synthetic" | "historical" | "historical-oos" | "analytic"),
@@ -114,8 +114,8 @@ def _update_index(rec: dict, oos: bool | None) -> None:
                                     "headline", "verdict", "git_commit")})
     idx.sort(key=lambda r: r["experiment_id"])
     (RESULTS / "index.json").write_text(json.dumps(idx, indent=1), encoding="utf-8")
-    # RTS quant terminal SDK file (see the quant-terminal repository's sdk/rts_sdk.py)
-    p = RESULTS / "rts_experiments.json"
+    # Quant terminal SDK file (see the quant-terminal repository's sdk/terminal_sdk.py)
+    p = RESULTS / "terminal_experiments.json"
     items = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
     items = [x for x in items if x.get("name") != rec["experiment_id"]]
     flat = {k: v for k, v in rec["metrics"].items() if isinstance(v, (int, float)) and v is not None}

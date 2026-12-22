@@ -20,7 +20,7 @@ hand histories (PHH, PokerStars text, pe-hh/1 JSON)          synthetic opponents
         └──────────────────────┴──────────────┬──────────────┴───────────────────────────┘
                                               ▼
                          experiments/ (pre-registered + synthetic + exploratory + replication + decomposition test)
-                         registry.write_result → results/<ID>/result.json + CSV, index.json, rts_experiments.json
+                         registry.write_result → results/<ID>/result.json + CSV, index.json, terminal_experiments.json
                                               │
                          export/web.py → web/public/data/*.json → web/ (React + TypeScript, engine port)
                          api/server.py (FastAPI, optional) · cli.py

@@ -1,5 +1,5 @@
 {
-  "schema": "rasmus-quant-project/1",
+  "schema": "rasmuscodes-project/1",
   "name": "poker-opponent-mind-reader",
   "title": "Poker Opponent Mind Reader",
   "version": "1.0.0",
@@ -27,7 +27,7 @@
   "outputs": {
     "experiment_records": "results/<ID>/result.json",
     "index": "results/index.json",
-    "rts_sdk": "results/rts_experiments.json",
+    "terminal_sdk": "results/terminal_experiments.json",
     "web": "web/public/data/*.json",
     "schemas": "docs/SCHEMAS.md"
   },
